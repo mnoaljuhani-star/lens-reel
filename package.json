@@ -1,0 +1,22 @@
+{
+  "name": "lens-reel",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts LensReel out/reel.mp4",
+    "sfx": "python3 scripts/make_sfx.py"
+  },
+  "dependencies": {
+    "@fontsource/tajawal": "^5.3.1",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/media-utils": "^4.0.549",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.32",
+    "typescript": "^7.0.2"
+  }
+}
