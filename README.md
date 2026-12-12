@@ -16,7 +16,7 @@ The character is the original artwork from `assets/character-sheet.png`, cut out
 - `voice/01.mp3` … `voice/07.mp3` — one voice line per scene (text in `src/script.ts`). Each scene lasts
   its line + at least 0.4s, and the reel is always exactly 30s (spare time is
   shared between scenes; lines that are too long are all sped up a little, pitch kept). On-screen words pop when they are spoken (timing from `scripts/voice_timing.py`).
-- `music.mp3` (optional) — mixed in automatically, ducked to 20% under the voice.
+- `music.mp3` — calm bed (generate with `npm run music` or replace with your own), ducked under the voice.
 - `sfx/` — synthesized by `scripts/make_sfx.py`.
 
 ## Commands
