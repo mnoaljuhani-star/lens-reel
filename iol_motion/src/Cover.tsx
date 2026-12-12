@@ -45,16 +45,14 @@ export const Cover: React.FC = () => (
     </div>
 
     {/* the family: back row, then front row */}
-    <Char k="bluelight" h={330} x={300} feet={1150} rot={-3} dim={0.97} />
-    <Char k="lal" h={330} x={540} feet={1120} dim={0.97} />
-    <Char k="edof" h={330} x={780} feet={1150} rot={3} dim={0.97} />
-    <Char k="toric" h={410} x={245} feet={1440} rot={-2} />
-    <Char k="multifocal" h={450} x={540} feet={1460} />
-    <Char k="monofocal" h={410} x={835} feet={1440} rot={2} />
+    <Char k="toric" h={390} x={370} feet={1170} rot={-3} dim={0.97} />
+    <Char k="edof" h={390} x={710} feet={1170} rot={3} dim={0.97} />
+    <Char k="multifocal" h={480} x={290} feet={1460} rot={-2} />
+    <Char k="monofocal" h={460} x={790} feet={1450} rot={2} />
 
     {/* "6 types" badge */}
     <div style={{ position: "absolute", right: 70, top: 790, width: 150, height: 150, borderRadius: "50%", background: NAVY, color: "#fff", fontFamily: FONT, fontWeight: 800, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", boxShadow: "0 14px 30px rgba(28,46,94,0.3)", transform: "rotate(8deg)" }}>
-      <div style={{ fontSize: 64, lineHeight: 1 }}>٦</div>
+      <div style={{ fontSize: 64, lineHeight: 1 }}>٤</div>
       <div style={{ fontSize: 34, lineHeight: 1.1 }}>أنواع</div>
     </div>
 

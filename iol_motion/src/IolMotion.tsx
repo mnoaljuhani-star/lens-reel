@@ -19,7 +19,8 @@ const GREEN = "#5aa37e";
 const INTRO_END = SCENES[1].from;
 const beatStart = (i: number) => SCENES[i + 1].from;
 const beatLen = (i: number) => SCENES[i + 1].len;
-const FINAL = SCENES[7].from;
+const OUTRO_SC = SCENES.length - 1;
+const FINAL = SCENES[OUTRO_SC].from;
 export const TOTAL = TOTAL_FRAMES;
 /** absolute frames at which the words of `text` are spoken in scene `sc` */
 const sync = (sc: number, text: string) => cardTimes(sc, text).map((t) => SCENES[sc].from + t);
@@ -178,8 +179,6 @@ const TYPES: LensType[] = [
   { name: "متعددة البؤر", benefit: "للقريب والمتوسط والبعيد", char: "multifocal", Icon: Multi },
   { name: "ممتدة البؤرة", benefit: "مدى رؤية متصل وسلس", char: "edof", Icon: Edof },
   { name: "التوريك", benefit: "تصحّح الاستجماتيزم", char: "toric", Icon: Toric },
-  { name: "فلتر الضوء الأزرق", benefit: "تخفف الوهج وتريح العين", char: "bluelight", Icon: BlueFilter },
-  { name: "القابلة للتعديل", benefit: "يُضبط نظرها بعد العملية", char: "lal", Icon: Lal },
 ];
 
 /** The original lens character (cutout), popping in with a gentle sway — never redrawn. */
@@ -287,7 +286,7 @@ const Intro: React.FC<{ f: number }> = ({ f }) => {
       {TYPES.map((t, i) => {
         const at = 30 + i * 5;
         const s = sp(f, at, { damping: 10, stiffness: 180 });
-        const x = 540 + (2.5 - i) * ROW_STEP;
+        const x = 540 + ((TYPES.length - 1) / 2 - i) * ROW_STEP;
         const bob = amp * 0.1 * Math.max(0, Math.sin(f * 0.42 - i * 0.9));
         return (
           <div key={i} style={{ position: "absolute", left: x - 64, top: 1150, width: 128, height: 128, borderRadius: "50%", background: "#fff", border: `3px solid ${BORDER}`, boxShadow: "0 10px 22px rgba(40,70,120,0.10)", ...(free ? NO_FRAME : {}), transform: `scale(${f < at ? 0 : s * (1 + bob)}) translateY(${-bob * 60}px)` }}>
@@ -306,7 +305,7 @@ const Beat: React.FC<{ f: number; i: number }> = ({ f, i }) => {
   if (lf < 0 || lf > len + 12) return null;
   const sc = i + 1;
   const inP = ease(f, start, start + 16, Easing.out(Easing.back(1.1)));
-  const outP = i < 5 ? ease(f, start + len - 4, start + len + 10, Easing.in(Easing.cubic)) : ease(f, start + len - 4, start + len + 8);
+  const outP = i < TYPES.length - 1 ? ease(f, start + len - 4, start + len + 10, Easing.in(Easing.cubic)) : ease(f, start + len - 4, start + len + 8);
   const x = (1 - inP) * 900 - outP * 900; // card enters from the right, leaves to the left
   const rot = (1 - inP) * 6 - outP * 6;
   const t = TYPES[i];
@@ -337,7 +336,7 @@ const Beat: React.FC<{ f: number; i: number }> = ({ f, i }) => {
 const Avatars: React.FC<{ f: number }> = ({ f }) => {
   const show = ease(f, INTRO_END - 4, INTRO_END + 10) * (1 - ease(f, FINAL - 6, FINAL + 4));
   if (show <= 0) return null;
-  const cur = Math.max(0, Math.min(5, SCENES.findIndex((s) => f >= s.from && f < s.from + s.len) - 1));
+  const cur = Math.max(0, Math.min(TYPES.length - 1, SCENES.findIndex((s) => f >= s.from && f < s.from + s.len) - 1));
   const free = useFree();
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 1330, height: 140, display: "flex", justifyContent: "center", alignItems: "center", gap: ROW_STEP - 92, direction: "rtl", opacity: show }}>
@@ -366,13 +365,13 @@ const OUT_C = "احفظ الفيديو وشاركه";
 const Final: React.FC<{ f: number }> = ({ f }) => {
   if (f < FINAL) return null;
   const col = [790, 290]; // RTL: first card on the right
-  const amp = ampAt(7, f);
-  const bTimes = sync(7, OUT_B);
-  const cTimes = sync(7, OUT_C);
+  const amp = ampAt(OUTRO_SC, f);
+  const bTimes = sync(OUTRO_SC, OUT_B);
+  const cTimes = sync(OUTRO_SC, OUT_C);
   const free = useFree();
   return (
     <>
-      <Words f={f} at={0} times={sync(7, OUT_A)} text={OUT_A} y={330} size={TYPE.h1} color={NAVY} w={1000} />
+      <Words f={f} at={0} times={sync(OUTRO_SC, OUT_A)} text={OUT_A} y={330} size={TYPE.h1} color={NAVY} w={1000} />
       {TYPES.map((t, i) => {
         const at = FINAL + 6 + i * 5;
         const s = sp(f, at, { damping: 12, stiffness: 160 });
@@ -382,8 +381,8 @@ const Final: React.FC<{ f: number }> = ({ f }) => {
         const pulse = amp * 0.05 * Math.max(0, Math.sin(f * 0.4 - i * 0.8));
         if (f < at) return null;
         if (free) {
-          const fx = [850, 540, 230][i % 3]; // RTL
-          const fy = 560 + Math.floor(i / 3) * 330;
+          const fx = [780, 300][i % 2]; // RTL, 2 x 2
+          const fy = 590 + Math.floor(i / 2) * 320;
           return (
             <div key={i} style={{ position: "absolute", left: fx - 160, top: fy - 160, width: 320, height: 330, transform: `scale(${(0.6 + 0.4 * s) * (1 + pulse)})`, opacity: Math.min(1, s * 1.5) }}>
               <Art t={t} f={f} at={at} size={250} x={160} y={130} amp={pulse * 8} />
@@ -497,9 +496,8 @@ const Motion: React.FC = () => {
           <Sfx at={beatStart(i) + 8} name="pop" volume={0.2} />
         </React.Fragment>
       ))}
-      <Sfx at={beatStart(5) + speechStart(6)} name="shimmer" volume={0.12} />
       <Sfx at={FINAL - 2} name="whoosh" volume={0.18} />
-      <Sfx at={sync(7, OUT_C)[0]} name="ding" volume={0.22} />
+      <Sfx at={sync(OUTRO_SC, OUT_C)[0]} name="ding" volume={0.22} />
     </AbsoluteFill>
   );
 };

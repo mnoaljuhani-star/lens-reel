@@ -1,4 +1,4 @@
-# IOL types — motion graphic (1080×1920 · 30fps · voiced, 52.6 s)
+# IOL types — motion graphic (1080×1920 · 30fps · voiced, 41 s)
 
 Same visual identity as the iStent poster: navy pills, soft blue gradient with large white circles,
 white rounded cards with a light blue border, flat navy icons, Tajawal, the doctor's logo in navy in the top-right corner.
@@ -8,9 +8,9 @@ Voiced with the IOL reel's lines (`assets/voice/00–07.mp3`, loudness-normalise
 `src/voice-timing.json`, text in `src/script.ts`): every scene lasts its line + 0.4 s and words pop with the speech.
 
 1. Intro (host): «الماء الأبيض» pill, big **IOL**, «عائلة عدسات العين الصناعية / تعرّف عليها في دقيقة»;
-   the six characters bounce along with the narration.
+   the four characters bounce along with the narration.
 2. Six beats, one per lens, each speaking about itself: the speaker glows and moves with its own voice;
-   a row of the six avatars shows whose turn it is (the speaker grows, the next one hops before its turn).
+   a row of the four avatars shows whose turn it is (the speaker grows, the next one hops before its turn).
 3. Ending (host): «الاختيار يعتمد على فحص عينك واحتياجك» over the whole family (reacting to the voice),
    «الحل – استشر طبيبك» and the «احفظ الفيديو وشاركه» button.
 

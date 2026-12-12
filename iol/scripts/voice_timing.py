@@ -1,6 +1,6 @@
 """Measure the voice lines in voice/00.mp3 … 07.mp3 and write src/voice-timing.json.
 
-00 = host intro, 01–06 = each lens character speaking about itself, 07 = host outro.
+00 = host intro, 01–04 = monofocal, multifocal, EDOF, toric speaking about themselves, 07 = host outro.
 For each line: duration, where speech starts/ends, the silent gaps inside it (ffmpeg
 silencedetect) and a per-frame loudness curve (30 fps, 0–1) that drives the talking
 animation. Each file is loudness-normalised to -15 LUFS into assets/voice/ (what Remotion plays),
@@ -21,7 +21,10 @@ OUT = os.path.join(ROOT, "src", "voice-timing.json")
 FPS = 30
 SR = 16000
 # default scene lengths 6, 7.5 x6, 9 s (= 60 s) minus the 0.4 s tail
-DEFAULTS = [5.6, 7.1, 7.1, 7.1, 7.1, 7.1, 7.1, 8.6]
+# scenes: host intro, monofocal, multifocal, EDOF, toric, host outro
+# (05 blue-light filter and 06 light adjustable are no longer in the reel)
+VOICES = ["00", "01", "02", "03", "04", "07"]
+DEFAULTS = [5.6, 7.1, 7.1, 7.1, 7.1, 8.6]
 
 
 def probe_duration(path):
@@ -64,8 +67,8 @@ def envelope(path):
 
 os.makedirs(PUBLIC, exist_ok=True)
 scenes = []
-for i in range(8):
-    name = f"{i:02d}.mp3"
+for i, v in enumerate(VOICES):
+    name = f"{v}.mp3"
     path = os.path.join(VOICE, name)
     if not os.path.exists(path):
         d = DEFAULTS[i]

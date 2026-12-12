@@ -1,6 +1,6 @@
 # IOL Reel — أنواع عدسات العين الصناعية (Instagram Reel, 1080×1920 · 30fps)
 
-A family story: the six IOL characters are siblings. Each one speaks about itself on its own set while
+A family story: the four IOL characters (monofocal, multifocal, EDOF, toric) are siblings. Each one speaks about itself on its own set while
 the sibling before it watches from a step behind (leans in, nods along); near the end the next sibling
 walks in, the speaker turns to it, and the camera whip-pans over to the newcomer. No hops or bounces;
 siblings have their own contact shadow, shelf reflection and slight depth blur, and the camera drifts
@@ -11,7 +11,7 @@ numbered blue badges, soft shadows, slow push-in, whip-pan transitions, doctor l
 Output: `out/iol_reel.mp4`.
 
 ## Characters and sets
-- `assets/sheets/` — the character sheets (references) + `group.png`; `infographic_reference.png` is not shown.
+- `assets/sheets/` — the character sheets (references) + `group.png` (six characters, no longer shown); `infographic_reference.png` is not shown.
 - `npm run cut` (`scripts/cut_characters.py`): crops the FRONT pose of each sheet, removes its background
   with rembg (isnet-general-use) → `assets/char_<type>.png`, writes its position to `src/chars.json`, and
   makes `assets/plates/<type>.png`: the sheet with the front pose and its "Front" label painted out.
@@ -19,12 +19,12 @@ Output: `out/iol_reel.mp4`.
 - Each character scene uses its own plate scaled to fill 1920 high, cropped at the sides around the front
   pose (so no other pose or label is in frame), 2px blur, soft dark gradients behind the cards. The
   cutout is placed back on its exact spot and animated there.
-- Scenes 1 and 8 share one framing: the whole family from `group.png` in frame (no cropped heads) on a
-  soft blurred fill, with a slow push-in. The intro title is on screen from frame 0.
+- The first and last scenes share one framing: the four original front-pose cutouts standing together
+  on the glass shelf of the monofocal set (two behind, two in front), with a slow push-in. The intro title is on screen from frame 0.
 
 ## Voice (characters speak about themselves)
 - `iol/voice/00.mp3 … 07.mp3` (mapped from the uploaded files by their names): 00 host intro, 01 monofocal, 02 multifocal, 03 EDOF, 04 toric,
-  05 blue-light filter, 06 light adjustable, 07 host outro. Lines as spoken go in `src/script.ts`
+  07 host outro (05 blue-light filter and 06 light adjustable were dropped from the reel and are not used). Lines as spoken go in `src/script.ts`
   (`VOICE_LINES`); keep the on-screen cards (`CHAR_SCENES`) in the same words.
 - `scripts/voice_timing.py` measures each line (duration, speech start/end, pauses, per-frame loudness)
   into `src/voice-timing.json` and writes loudness-normalised copies to `assets/voice/`. Each scene lasts its line + 0.4s. Words pop

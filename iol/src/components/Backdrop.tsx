@@ -1,7 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, Easing } from "remotion";
 import { push } from "../lib/anim";
-import { K, SHEET_H, SHEET_W } from "../layout";
+import { K, layoutFor, SHEET_H, SHEET_W } from "../layout";
+import { Sibling } from "./Sibling";
 
 /** Soft dark gradients behind the text cards (top, and bottom when there is a bottom card). */
 export const TextShade: React.FC<{ top?: number; bottom?: number }> = ({ top = 620, bottom = 0 }) => (
@@ -38,30 +39,24 @@ export const SheetBackdrop: React.FC<{ plate: string; offsetX: number }> = ({ pl
   </AbsoluteFill>
 );
 
-/** Whole family in view: the group image fitted so all six characters (heads to shoes) are
- *  inside the frame, on a soft blurred copy of itself that fills 9:16, with a slow push-in. */
-export const GroupFit: React.FC<{ dur: number; top: number }> = ({ dur, top }) => {
+/** Whole family in view: the four original front-pose cutouts standing together on the glass
+ *  shelf of the monofocal set (its clean plate), two in a back row and two in front, with a
+ *  slow push-in. The family leans in gently with the host's voice. */
+export const FamilyStage: React.FC<{ dur: number; amp?: number }> = ({ dur, amp = 0 }) => {
   const f = useCurrentFrame();
-  const W = 1000 / (1310 / SHEET_W); // the six span ~1310 of the 1672px sheet → fit them into 1000px
-  const H = (W * SHEET_H) / SHEET_W;
-  const left = 540 - (845 / SHEET_W) * W; // group centre (sheet x ≈ 845) on the frame centre
+  const { offsetX } = layoutFor("monofocal");
   const s = 1 + 0.06 * interpolate(f, [0, dur], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
-  const groupCY = top + (440 / SHEET_H) * H;
+  const sway = (ph: number) => Math.sin(f / 22 + ph) * 0.8 + amp * 1.2;
   return (
-    <AbsoluteFill style={{ overflow: "hidden", background: "#9fb4cc" }}>
-      <Img
-        src={staticFile("sheets/group.png")}
-        style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.15)", filter: "blur(40px) brightness(0.95)" }}
-      />
-      <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `540px ${groupCY}px` }}>
-        <Img
-          src={staticFile("sheets/group.png")}
-          style={{
-            position: "absolute", left, top, width: W, height: H, filter: "blur(1px)",
-            WebkitMaskImage: "radial-gradient(ellipse 62% 64% at 50% 50%, #000 72%, transparent 100%)",
-            maskImage: "radial-gradient(ellipse 62% 64% at 50% 50%, #000 72%, transparent 100%)",
-          }}
-        />
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: "540px 1150px" }}>
+        <SheetBackdrop plate="monofocal" offsetX={offsetX} />
+        {/* back row, between the front pair */}
+        <Sibling k="toric" x={405} y={1290} scale={0.42} rot={sway(0.4)} dim={0.9} />
+        <Sibling k="edof" x={680} y={1290} scale={0.42} rot={-sway(1.3)} dim={0.9} />
+        {/* front row */}
+        <Sibling k="multifocal" x={220} y={1470} scale={0.5} rot={sway(2.1)} dim={0.97} />
+        <Sibling k="monofocal" x={858} y={1470} scale={0.52} rot={-sway(3.0)} dim={0.97} />
       </AbsoluteFill>
     </AbsoluteFill>
   );

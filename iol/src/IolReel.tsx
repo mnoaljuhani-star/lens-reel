@@ -65,7 +65,6 @@ export const IolReel: React.FC = () => {
         <Sfx key={`w${i}`} at={s.from - 4} name="whoosh" volume={0.45} />
       ))}
       {SCENES.flatMap((s, i) => cardStarts(i).map((t, j) => <Sfx key={`p${i}-${j}`} at={s.from + t + 2} name="pop" volume={0.35} />))}
-      <Sfx at={SCENES[6].from + speechStart(6)} name="shimmer" volume={0.5} />
       <Sfx at={SCENES[LAST].from + ctaAt() + 2} name="ding" volume={0.55} />
       <Logo />
       {files.includes("music.mp3") ? <Audio src={staticFile("music.mp3")} volume={musicVolume} /> : null}
