@@ -2,22 +2,29 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
 import "./fonts";
 import { FONT } from "./fonts";
+import { CHAR_SCENES } from "./script";
+import { amplitude, cardTimes, SCENES, speechStart, TOTAL_FRAMES } from "./timeline";
 
 /* IOL types — motion graphic in the iStent poster identity: navy pills, soft blue gradient,
-   white rounded cards, flat navy icons, Tajawal. 1080x1920, 30fps, all content above y=1500. */
+   white rounded cards, Tajawal. 1080x1920, 30fps, all content above y=1500.
+   Voiced: 00 host intro, 01–06 each lens speaks, 07 host outro; every scene = its line + 0.4 s,
+   words pop with the speech and the speaker reacts to its own voice. */
 
 export const FPS = 30;
 const NAVY = "#1c2e5e";
 const SUB = "#3d5a8c";
 const BORDER = "#cfdcef";
-const RED = "#d1473a";
 const GREEN = "#5aa37e";
 
-const INTRO_END = 96;
-const BEAT = 66;
-const BEAT0 = 90;
-const FINAL = BEAT0 + 6 * BEAT; // 486
-export const TOTAL = FINAL + 234; // 24 s
+const INTRO_END = SCENES[1].from;
+const beatStart = (i: number) => SCENES[i + 1].from;
+const beatLen = (i: number) => SCENES[i + 1].len;
+const FINAL = SCENES[7].from;
+export const TOTAL = TOTAL_FRAMES;
+/** absolute frames at which the words of `text` are spoken in scene `sc` */
+const sync = (sc: number, text: string) => cardTimes(sc, text).map((t) => SCENES[sc].from + t);
+/** loudness 0–1 of scene `sc` at absolute frame f */
+const ampAt = (sc: number, f: number) => amplitude(sc, f - SCENES[sc].from);
 
 const cl = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
 const sp = (f: number, at: number, cfg: { damping?: number; stiffness?: number; mass?: number } = {}) =>
@@ -25,7 +32,12 @@ const sp = (f: number, at: number, cfg: { damping?: number; stiffness?: number; 
 const ease = (f: number, a: number, b: number, e = Easing.out(Easing.cubic)) => interpolate(f, [a, b], [0, 1], { ...cl, easing: e });
 const AR = (n: number) => "٠١٢٣٤٥٦٧٨٩"[n];
 
-type LensType = { name: string; benefit: string; Icon: React.FC<{ f: number; at: number }> };
+type LensType = { name: string; benefit: string; char: string; Icon: React.FC<{ f: number; at: number }> };
+
+const VariantCtx = React.createContext<"icons" | "characters">("icons");
+/** characters stand free on the background (no card or circle around them) */
+const useFree = () => React.useContext(VariantCtx) === "characters";
+const NO_FRAME: React.CSSProperties = { background: "transparent", border: "none", boxShadow: "none" };
 
 /* ================================================================== lens icons (viewBox 200x200) */
 const LensBase: React.FC<{ tint?: string; glow?: number; children?: React.ReactNode }> = ({ tint, glow = 0, children }) => (
@@ -155,13 +167,41 @@ const Lal: React.FC<{ f: number; at: number }> = ({ f, at }) => {
 };
 
 const TYPES: LensType[] = [
-  { name: "أحادية البؤرة", benefit: "رؤية واضحة لمسافة وحدة", Icon: Mono },
-  { name: "متعددة البؤر", benefit: "للقريب والمتوسط والبعيد", Icon: Multi },
-  { name: "ممتدة البؤرة EDOF", benefit: "مدى رؤية متصل وسلس", Icon: Edof },
-  { name: "التوريك Toric", benefit: "تصحّح الاستجماتيزم", Icon: Toric },
-  { name: "فلتر الضوء الأزرق", benefit: "تخفف الوهج وتريح العين", Icon: BlueFilter },
-  { name: "القابلة للتعديل بالضوء", benefit: "يُضبط نظرها بعد العملية", Icon: Lal },
+  { name: "أحادية البؤرة", benefit: "رؤية واضحة لمسافة وحدة", char: "monofocal", Icon: Mono },
+  { name: "متعددة البؤر", benefit: "للقريب والمتوسط والبعيد", char: "multifocal", Icon: Multi },
+  { name: "ممتدة البؤرة EDOF", benefit: "مدى رؤية متصل وسلس", char: "edof", Icon: Edof },
+  { name: "التوريك Toric", benefit: "تصحّح الاستجماتيزم", char: "toric", Icon: Toric },
+  { name: "فلتر الضوء الأزرق", benefit: "تخفف الوهج وتريح العين", char: "bluelight", Icon: BlueFilter },
+  { name: "القابلة للتعديل بالضوء", benefit: "يُضبط نظرها بعد العملية", char: "lal", Icon: Lal },
 ];
+
+/** The original lens character (cutout), popping in with a gentle sway — never redrawn. */
+const CharArt: React.FC<{ f: number; at: number; k: string; h: number; x: number; y: number; amp?: number }> = ({ f, at, k, h, x, y, amp = 0 }) => {
+  const s = sp(f, at, { damping: 11, stiffness: 150 });
+  const sway = Math.sin(((f - at) / FPS) * 2.2) * 1.8 * Math.min(1, Math.max(0, (f - at) / 20));
+  return (
+    <div style={{ position: "absolute", left: x - h / 2, top: y - h / 2, width: h, height: h, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: h * 0.08, top: h * 0.06, width: h * 0.84, height: h * 0.84, borderRadius: "50%", background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.7), rgba(255,255,255,0.25) 50%, rgba(255,255,255,0) 70%)", transform: `scale(${f < at ? 0 : s})` }} />
+      <div style={{ position: "absolute", bottom: -h * 0.02, left: h * 0.22, width: h * 0.56, height: h * 0.07, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(28,46,94,0.22), rgba(28,46,94,0) 70%)", opacity: s }} />
+      <Img
+        src={staticFile(`chars/${k}.png`)}
+        style={{ height: h, width: h, objectFit: "contain", objectPosition: "50% 100%", transform: `rotate(${sway + amp * 1.5 * Math.sin(f * 0.35)}deg) scale(${f < at ? 0 : (0.6 + 0.4 * s) * (1 + 0.035 * amp)})`, transformOrigin: "50% 100%", opacity: Math.min(1, s * 1.6),
+          filter: amp > 0.02 ? `drop-shadow(0 0 ${(amp * 18).toFixed(1)}px rgba(80,140,230,${0.25 + 0.4 * amp}))` : undefined }}
+      />
+    </div>
+  );
+};
+
+/** Flat icon or character, depending on the variant. */
+const Art: React.FC<{ t: LensType; f: number; at: number; size: number; x: number; y: number; amp?: number }> = ({ t, f, at, size, x, y, amp = 0 }) => {
+  const v = React.useContext(VariantCtx);
+  if (v === "characters") return <CharArt f={f} at={at} k={t.char} h={size * 1.05} x={x} y={y} amp={amp} />;
+  return (
+    <IconSvg size={size} x={x} y={y} style={{ transform: `scale(${1 + 0.035 * amp})`, filter: amp > 0.02 ? `drop-shadow(0 0 ${(amp * 16).toFixed(1)}px rgba(80,140,230,0.5))` : undefined }}>
+      <t.Icon f={f} at={at} />
+    </IconSvg>
+  );
+};
 
 const IconSvg: React.FC<{ size: number; children: React.ReactNode; x: number; y: number; style?: React.CSSProperties }> = ({ size, children, x, y, style }) => (
   <svg width={size} height={size} viewBox="-30 -10 260 220" style={{ position: "absolute", left: x - size / 2, top: y - size / 2, overflow: "visible", ...style }}>
@@ -191,12 +231,13 @@ const Pill: React.FC<{ f: number; at: number; y: number; text: string; w: number
   );
 };
 
-const Words: React.FC<{ f: number; at: number; text: string; y: number; size: number; color: string; weight?: number; gap?: number; x?: number; w?: number }> = ({ f, at, text, y, size, color, weight = 800, gap = 4, x = 540, w = 1000 }) => (
-  <div dir="rtl" style={{ position: "absolute", left: x - w / 2, width: w, top: y - size * 0.7, display: "flex", flexWrap: "wrap", justifyContent: "center", columnGap: size * 0.26 }}>
+const Words: React.FC<{ f: number; at: number; text: string; y: number; size: number; color: string; weight?: number; gap?: number; x?: number; w?: number; times?: number[]; fade?: number }> = ({ f, at, text, y, size, color, weight = 800, gap = 4, x = 540, w = 1000, times, fade = 1 }) => (
+  <div dir="rtl" style={{ position: "absolute", left: x - w / 2, width: w, top: y - size * 0.7, display: "flex", flexWrap: "wrap", justifyContent: "center", columnGap: size * 0.26, opacity: fade }}>
     {text.split(" ").map((word, i) => {
-      const s = sp(f, at + i * gap, { damping: 16, stiffness: 170 });
+      const t0 = times ? times[i] : at + i * gap;
+      const s = sp(f, t0, { damping: 16, stiffness: 170 });
       return (
-        <span key={i} style={{ fontFamily: FONT, fontWeight: weight, fontSize: size, color, lineHeight: 1.4, display: "inline-block", opacity: f < at + i * gap ? 0 : Math.min(1, s * 1.6), transform: `translateY(${(1 - s) * 22}px)` }}>
+        <span key={i} style={{ fontFamily: FONT, fontWeight: weight, fontSize: size, color, lineHeight: 1.4, display: "inline-block", opacity: f < t0 ? 0 : Math.min(1, s * 1.6), transform: `translateY(${(1 - s) * 22}px)` }}>
           {word}
         </span>
       );
@@ -211,16 +252,21 @@ const Sfx: React.FC<{ at: number; name: string; volume?: number }> = ({ at, name
 );
 
 /* ================================================================== scenes */
+const INTRO_A = "عائلة عدسات العين الصناعية";
+const INTRO_B = "تعرّف عليها في دقيقة";
+
 const Intro: React.FC<{ f: number }> = ({ f }) => {
   const out = ease(f, INTRO_END - 12, INTRO_END, Easing.in(Easing.cubic));
   if (f > INTRO_END) return null;
   const letters = "IOL".split("");
+  const amp = ampAt(0, f);
+  const free = useFree();
   return (
     <AbsoluteFill style={{ opacity: 1 - out, transform: `scale(${1 - out * 0.08}) translateY(${-out * 40}px)` }}>
-      <Pill f={f} at={8} y={560} text="الماء الأبيض" w={300} h={78} size={44} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 600, display: "flex", justifyContent: "center", direction: "ltr" }}>
+      <Pill f={f} at={6} y={540} text="الماء الأبيض" w={300} h={78} size={44} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 580, display: "flex", justifyContent: "center", direction: "ltr" }}>
         {letters.map((c, i) => {
-          const s = sp(f, 16 + i * 4, { damping: 12, stiffness: 160 });
+          const s = sp(f, 12 + i * 4, { damping: 12, stiffness: 160 });
           return (
             <span key={i} style={{ fontFamily: FONT, fontWeight: 800, fontSize: 260, lineHeight: 1.2, color: NAVY, display: "inline-block", opacity: Math.min(1, s * 1.8), transform: `translateY(${(1 - s) * 70}px) scale(${0.85 + 0.15 * s})` }}>
               {c}
@@ -228,15 +274,17 @@ const Intro: React.FC<{ f: number }> = ({ f }) => {
           );
         })}
       </div>
-      <Words f={f} at={36} text="تعرف على أنواع عدسات العين الصناعية" y={968} size={50} color={SUB} weight={500} gap={3} />
+      <Words f={f} at={0} times={sync(0, INTRO_A)} text={INTRO_A} y={948} size={54} color={NAVY} />
+      <Words f={f} at={0} times={sync(0, INTRO_B)} text={INTRO_B} y={1028} size={46} color={SUB} weight={500} />
+      {/* the family: six avatars that pop in and bounce along with the narration */}
       {TYPES.map((t, i) => {
-        const s = sp(f, 50 + i * 4, { damping: 10, stiffness: 180 });
+        const at = 30 + i * 5;
+        const s = sp(f, at, { damping: 10, stiffness: 180 });
         const x = 540 + (2.5 - i) * 150;
+        const bob = amp * 0.1 * Math.max(0, Math.sin(f * 0.42 - i * 0.9));
         return (
-          <div key={i} style={{ position: "absolute", left: x - 64, top: 1110, width: 128, height: 128, borderRadius: "50%", background: "#fff", border: `3px solid ${BORDER}`, boxShadow: "0 10px 22px rgba(40,70,120,0.10)", transform: `scale(${f < 50 + i * 4 ? 0 : s})` }}>
-            <IconSvg size={110} x={64} y={64}>
-              <t.Icon f={f} at={50 + i * 4} />
-            </IconSvg>
+          <div key={i} style={{ position: "absolute", left: x - 64, top: 1150, width: 128, height: 128, borderRadius: "50%", background: "#fff", border: `3px solid ${BORDER}`, boxShadow: "0 10px 22px rgba(40,70,120,0.10)", ...(free ? NO_FRAME : {}), transform: `scale(${f < at ? 0 : s * (1 + bob)}) translateY(${-bob * 60}px)` }}>
+            <Art t={t} f={f} at={at} size={free ? 165 : 110} x={64} y={free ? 52 : 64} />
           </div>
         );
       })}
@@ -245,84 +293,123 @@ const Intro: React.FC<{ f: number }> = ({ f }) => {
 };
 
 const Beat: React.FC<{ f: number; i: number }> = ({ f, i }) => {
-  const start = BEAT0 + i * BEAT;
+  const start = beatStart(i);
+  const len = beatLen(i);
   const lf = f - start;
-  if (lf < 0 || lf > BEAT + 12) return null;
+  if (lf < 0 || lf > len + 12) return null;
+  const sc = i + 1;
   const inP = ease(f, start, start + 16, Easing.out(Easing.back(1.1)));
-  const outP = ease(f, start + BEAT - 4, start + BEAT + 10, Easing.in(Easing.cubic));
+  const outP = i < 5 ? ease(f, start + len - 4, start + len + 10, Easing.in(Easing.cubic)) : ease(f, start + len - 4, start + len + 8);
   const x = (1 - inP) * 900 - outP * 900; // card enters from the right, leaves to the left
   const rot = (1 - inP) * 6 - outP * 6;
   const t = TYPES[i];
-  const iconAt = start + 10;
+  const c = CHAR_SCENES[i];
+  const amp = ampAt(sc, f);
+  const smallAt = c.small ? sync(sc, c.small)[0] - 4 : undefined;
+  const lineFade = smallAt === undefined ? 1 : 1 - ease(f, smallAt - 2, smallAt + 6);
+  const free = useFree();
   return (
     <>
-      <div style={{ position: "absolute", left: 250 + x, top: 540, width: 580, height: 580, borderRadius: 56, background: "rgba(255,255,255,0.97)", border: `3px solid ${BORDER}`, boxShadow: "0 24px 50px rgba(40,70,120,0.12)", transform: `rotate(${rot}deg)`, opacity: 1 - outP * 0.6 }}>
-        <IconSvg size={440} x={290} y={290}>
-          <t.Icon f={f} at={iconAt} />
-        </IconSvg>
+      <div style={{ position: "absolute", left: 250 + x, top: 470, width: 580, height: 580, borderRadius: 56, background: "rgba(255,255,255,0.97)", border: `3px solid ${BORDER}`, boxShadow: `0 24px 50px rgba(40,70,120,0.12), 0 0 ${amp * 40}px rgba(80,140,230,${amp * 0.35})`, transform: `rotate(${rot}deg)`, opacity: 1 - outP * 0.6, ...(free ? NO_FRAME : {}) }}>
+        <Art t={t} f={f} at={start + 8} size={free ? 560 : 470} x={290} y={free ? 290 : 300} amp={amp} />
         <div style={{ position: "absolute", right: 34, top: 34, width: 92, height: 92, borderRadius: "50%", background: NAVY, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 54, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 6, transform: `scale(${sp(f, start + 8, { damping: 9 })})` }}>
           {AR(i + 1)}
         </div>
       </div>
       <div style={{ opacity: 1 - outP, transform: `translateX(${-outP * 120}px)` }}>
-        <Words f={f} at={start + 12} text={t.name} y={1215} size={64} color={NAVY} gap={4} />
-        <Words f={f} at={start + 20} text={t.benefit} y={1300} size={46} color={SUB} weight={500} gap={3} />
+        <Words f={f} at={0} times={sync(sc, c.title)} text={c.title} y={1135} size={c.title.length > 26 ? 50 : 58} color={NAVY} />
+        <Words f={f} at={0} times={sync(sc, c.line)} text={c.line} y={1222} size={44} color={SUB} weight={500} fade={lineFade} />
+        {c.small ? <Words f={f} at={0} times={sync(sc, c.small)} text={c.small} y={1222} size={44} color={SUB} weight={500} /> : null}
       </div>
     </>
   );
 };
 
-const Progress: React.FC<{ f: number }> = ({ f }) => {
-  const show = ease(f, BEAT0, BEAT0 + 10) * (1 - ease(f, FINAL - 6, FINAL + 6));
+/** The family row: one avatar per lens. The speaker grows and glows with its voice, the ones
+ *  who have spoken stay lit, and the next one hops when its turn is coming. */
+const Avatars: React.FC<{ f: number }> = ({ f }) => {
+  const show = ease(f, INTRO_END - 4, INTRO_END + 10) * (1 - ease(f, FINAL - 6, FINAL + 4));
   if (show <= 0) return null;
-  const pos = interpolate(f, [BEAT0, FINAL], [0, 6], cl);
+  const cur = Math.max(0, Math.min(5, SCENES.findIndex((s) => f >= s.from && f < s.from + s.len) - 1));
+  const free = useFree();
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1392, display: "flex", justifyContent: "center", gap: 14, opacity: show, direction: "rtl" }}>
-      {TYPES.map((_, i) => {
-        const active = Math.max(0, 1 - Math.abs(pos - (i + 0.5)) * 1.6);
-        return <div key={i} style={{ width: 18 + 30 * active, height: 18, borderRadius: 9, background: active > 0.05 ? NAVY : "rgba(28,46,94,0.22)" }} />;
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1330, height: 140, display: "flex", justifyContent: "center", alignItems: "center", gap: 22, direction: "rtl", opacity: show }}>
+      {TYPES.map((t, i) => {
+        const active = i === cur;
+        const done = i < cur;
+        const amp = active ? ampAt(i + 1, f) : 0;
+        const grow = active ? sp(f, beatStart(i), { damping: 12 }) : 0;
+        const nextHop = i === cur + 1 ? Math.max(0, Math.sin(interpolate(f, [beatStart(cur) + beatLen(cur) - 26, beatStart(cur) + beatLen(cur) - 12], [0, Math.PI], cl))) : 0;
+        const size = 92;
+        return (
+          <div key={i} style={{ position: "relative", width: size, height: size, borderRadius: "50%", background: "#fff", border: `${active ? 5 : 3}px solid ${active ? NAVY : BORDER}`, boxShadow: active ? `0 8px 20px rgba(28,46,94,0.25), 0 0 ${amp * 26}px rgba(80,140,230,0.6)` : "0 6px 14px rgba(40,70,120,0.08)", transform: `scale(${1 + 0.28 * grow + 0.06 * amp}) translateY(${-nextHop * 26}px)`, opacity: active || done ? 1 : 0.5, overflow: free ? "visible" : "hidden", ...(free ? { ...NO_FRAME, borderRadius: 0 } : {}) }}>
+            <Art t={t} f={f} at={INTRO_END - 10} size={free ? 118 : 80} x={size / 2 - 3} y={free ? size / 2 - 8 : size / 2 - 1} amp={free ? amp : 0} />
+            {free && active ? <div style={{ position: "absolute", left: size / 2 - 14, bottom: -16, width: 28, height: 8, borderRadius: 4, background: NAVY }} /> : null}
+          </div>
+        );
       })}
     </div>
   );
 };
 
+const OUT_A = "الاختيار يعتمد على فحص عينك واحتياجك";
+const OUT_B = "استشر طبيبك";
+const OUT_C = "احفظ الفيديو وشاركه";
+
 const Final: React.FC<{ f: number }> = ({ f }) => {
   if (f < FINAL) return null;
   const col = [790, 290]; // RTL: first card on the right
+  const amp = ampAt(7, f);
+  const bTimes = sync(7, OUT_B);
+  const cTimes = sync(7, OUT_C);
+  const free = useFree();
   return (
     <>
-      <Words f={f} at={FINAL + 2} text="لكل عين عدسة تناسبها" y={372} size={58} color={NAVY} gap={4} />
+      <Words f={f} at={0} times={sync(7, OUT_A)} text={OUT_A} y={330} size={50} color={NAVY} w={980} />
       {TYPES.map((t, i) => {
-        const at = FINAL + 10 + i * 5;
+        const at = FINAL + 6 + i * 5;
         const s = sp(f, at, { damping: 12, stiffness: 160 });
         const cx = col[i % 2];
-        const cy = 540 + Math.floor(i / 2) * 230;
+        const cy = 520 + Math.floor(i / 2) * 215;
+        // the family reacts to the host: a ripple of small pulses
+        const pulse = amp * 0.05 * Math.max(0, Math.sin(f * 0.4 - i * 0.8));
         if (f < at) return null;
+        if (free) {
+          const fx = [850, 540, 230][i % 3]; // RTL
+          const fy = 560 + Math.floor(i / 3) * 330;
+          return (
+            <div key={i} style={{ position: "absolute", left: fx - 160, top: fy - 160, width: 320, height: 330, transform: `scale(${(0.6 + 0.4 * s) * (1 + pulse)})`, opacity: Math.min(1, s * 1.5) }}>
+              <Art t={t} f={f} at={at} size={250} x={160} y={130} amp={pulse * 8} />
+              <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: 262, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 32, color: NAVY, lineHeight: 1.2 }}>
+                {t.name}
+              </div>
+            </div>
+          );
+        }
         return (
-          <div key={i} style={{ position: "absolute", left: cx - 225, top: cy - 100, width: 450, height: 200, borderRadius: 36, background: "rgba(255,255,255,0.97)", border: `3px solid ${BORDER}`, boxShadow: "0 14px 32px rgba(40,70,120,0.10)", transform: `scale(${0.6 + 0.4 * s})`, opacity: Math.min(1, s * 1.5) }}>
-            <IconSvg size={150} x={360} y={100}>
-              <t.Icon f={f} at={at} />
-            </IconSvg>
+          <div key={i} style={{ position: "absolute", left: cx - 225, top: cy - 95, width: 450, height: 190, borderRadius: 36, background: "rgba(255,255,255,0.97)", border: `3px solid ${BORDER}`, boxShadow: "0 14px 32px rgba(40,70,120,0.10)", transform: `scale(${(0.6 + 0.4 * s) * (1 + pulse)})`, opacity: Math.min(1, s * 1.5) }}>
+            <Art t={t} f={f} at={at} size={150} x={360} y={95} amp={pulse * 8} />
             <div dir="rtl" style={{ position: "absolute", right: 170, left: 16, top: 0, bottom: 0, display: "flex", alignItems: "center", fontFamily: FONT, fontWeight: 800, fontSize: 36, color: NAVY, lineHeight: 1.25 }}>
               {t.name}
             </div>
           </div>
         );
       })}
-      <Solution f={f} at={FINAL + 70} />
-      <Pill f={f} at={FINAL + 62} y={1238} text="الحل" w={190} h={66} size={42} />
+      <Pill f={f} at={bTimes[0] - 8} y={1172} text="الحل" w={190} h={66} size={42} />
+      <Solution f={f} at={bTimes[0] - 6} times={bTimes} />
+      <CtaButton f={f} at={cTimes[0] - 4} />
     </>
   );
 };
 
-const Solution: React.FC<{ f: number; at: number }> = ({ f, at }) => {
+const Solution: React.FC<{ f: number; at: number; times: number[] }> = ({ f, at, times }) => {
   if (f < at) return null;
   const p = ease(f, at, at + 18, Easing.out(Easing.back(1.2)));
   const lines = [0, 1, 2].map((i) => ease(f, at + 14 + i * 5, at + 24 + i * 5));
-  const tick = ease(f, at + 40, at + 52);
+  const tick = ease(f, at + 30, at + 42);
   return (
-    <div style={{ position: "absolute", left: 110, top: 1242 + (1 - p) * 60, width: 860, height: 150, borderRadius: 40, background: "rgba(255,255,255,0.97)", border: `3px solid ${BORDER}`, boxShadow: "0 18px 40px rgba(40,70,120,0.10)", opacity: Math.min(1, p * 1.5) }}>
-      <svg width={96} height={110} viewBox="0 0 96 110" style={{ position: "absolute", left: 60, top: 20 }}>
+    <div style={{ position: "absolute", left: 160, top: 1176 + (1 - p) * 60, width: 760, height: 140, borderRadius: 40, background: "rgba(255,255,255,0.97)", border: `3px solid ${BORDER}`, boxShadow: "0 18px 40px rgba(40,70,120,0.10)", opacity: Math.min(1, p * 1.5) }}>
+      <svg width={96} height={110} viewBox="0 0 96 110" style={{ position: "absolute", left: 56, top: 15 }}>
         <rect x={10} y={14} width={76} height={90} rx={14} fill="none" stroke={NAVY} strokeWidth={7} />
         <rect x={30} y={6} width={36} height={16} rx={5} fill={NAVY} />
         {lines.map((q, i) => (
@@ -330,24 +417,53 @@ const Solution: React.FC<{ f: number; at: number }> = ({ f, at }) => {
         ))}
         {tick > 0 ? <path d="M 60 84 L 70 94 L 90 70" fill="none" stroke={GREEN} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={60} strokeDashoffset={60 * (1 - tick)} /> : null}
       </svg>
-      <Words f={f} at={at + 10} text="اسأل طبيبك أي عدسة تناسبك" y={86} size={46} color={NAVY} gap={4} x={500} w={700} />
+      <Words f={f} at={0} times={times} text={OUT_B} y={80} size={54} color={NAVY} x={440} w={560} />
+    </div>
+  );
+};
+
+const CtaButton: React.FC<{ f: number; at: number }> = ({ f, at }) => {
+  if (f < at) return null;
+  const s = sp(f, at, { damping: 11, stiffness: 160 });
+  const pulse = 1 + 0.025 * Math.max(0, Math.sin(((f - at - 15) / 30) * Math.PI * 1.6));
+  return (
+    <div style={{ position: "absolute", top: 1356, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+      <div dir="rtl" style={{ transform: `scale(${(0.7 + 0.3 * s) * pulse})`, opacity: Math.min(1, s * 1.8), background: "linear-gradient(180deg, #2b4583 0%, #1c2e5e 100%)", borderRadius: 999, padding: "24px 60px 16px", boxShadow: "0 16px 34px rgba(28,46,94,0.35)", color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 48 }}>
+        {OUT_C}
+      </div>
     </div>
   );
 };
 
 /* ================================================================== main */
-export const IolMotion: React.FC = () => {
+export const IolMotion: React.FC<{ variant?: "icons" | "characters" }> = ({ variant = "icons" }) => (
+  <VariantCtx.Provider value={variant}>
+    <Motion />
+  </VariantCtx.Provider>
+);
+
+// music: very soft bed, lower still under the voices
+const MUSIC_FULL = 0.06;
+const MUSIC_DUCKED = 0.03;
+const SPEECH = SCENES.filter((s) => s.voice.file).map((s) => [s.from + Math.round(s.voice.speech[0] * FPS), s.from + Math.round(s.voice.speech[1] * FPS)]);
+const musicVolume = (fr: number) => {
+  let duck = 0;
+  for (const [a, b] of SPEECH) duck = Math.max(duck, interpolate(fr, [a - 8, a, b, b + 8], [0, 1, 1, 0], cl));
+  return (MUSIC_FULL + (MUSIC_DUCKED - MUSIC_FULL) * duck) * interpolate(fr, [0, 15, TOTAL - 30, TOTAL], [0, 1, 1, 0], cl);
+};
+
+const Motion: React.FC = () => {
   const f = useCurrentFrame();
   const logo = ease(f, 2, 16);
-  const end = interpolate(f, [TOTAL - 12, TOTAL], [1, 0], cl);
+  const end = interpolate(f, [TOTAL - 10, TOTAL], [1, 0.9], cl);
   const headerPill = ease(f, INTRO_END - 6, INTRO_END + 8) * (1 - ease(f, FINAL - 6, FINAL + 4));
   return (
     <AbsoluteFill style={{ background: "#eef3fa" }}>
       <Background f={f} />
       <AbsoluteFill style={{ opacity: end }}>
-        <Img src={staticFile("logo_navy.png")} style={{ position: "absolute", left: 540 - 85, top: 70 + (1 - logo) * 14, width: 170, opacity: logo }} />
+        <Img src={staticFile("logo_navy.png")} style={{ position: "absolute", right: 50, top: 96 + (1 - logo) * 12, width: 150, opacity: logo }} />
         {headerPill > 0 ? (
-          <div dir="rtl" style={{ position: "absolute", left: 540 - 220, top: 258 - 36, width: 440, height: 72, borderRadius: 36, background: NAVY, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 38, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 5, opacity: headerPill, transform: `scale(${0.85 + 0.15 * headerPill})` }}>
+          <div dir="rtl" style={{ position: "absolute", left: 540 - 220, top: 300 - 36, width: 440, height: 72, borderRadius: 36, background: NAVY, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 38, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 5, opacity: headerPill, transform: `scale(${0.85 + 0.15 * headerPill})` }}>
             أنواع العدسات الصناعية
           </div>
         ) : null}
@@ -355,23 +471,28 @@ export const IolMotion: React.FC = () => {
         {TYPES.map((_, i) => (
           <Beat key={i} f={f} i={i} />
         ))}
-        <Progress f={f} />
+        <Avatars f={f} />
         <Final f={f} />
       </AbsoluteFill>
 
-      <Audio src={staticFile("music.mp3")} volume={(fr) => 0.14 * interpolate(fr, [0, 15, TOTAL - 30, TOTAL], [0, 1, 1, 0], cl)} />
-      <Sfx at={8} name="pop" />
-      <Sfx at={16} name="whoosh" volume={0.22} />
+      {SCENES.map((s, i) =>
+        s.voice.file ? (
+          <Sequence key={i} from={s.from} durationInFrames={s.len + 10} layout="none">
+            <Audio src={staticFile(s.voice.file)} />
+          </Sequence>
+        ) : null,
+      )}
+      <Audio src={staticFile("music.mp3")} volume={musicVolume} />
+      <Sfx at={6} name="pop" volume={0.2} />
       {TYPES.map((_, i) => (
         <React.Fragment key={i}>
-          <Sfx at={BEAT0 + i * BEAT - 2} name="whoosh" volume={0.22} />
-          <Sfx at={BEAT0 + i * BEAT + 8} name="pop" volume={0.28} />
+          <Sfx at={beatStart(i) - 2} name="whoosh" volume={0.18} />
+          <Sfx at={beatStart(i) + 8} name="pop" volume={0.2} />
         </React.Fragment>
       ))}
-      <Sfx at={BEAT0 + 5 * BEAT + 12} name="shimmer" volume={0.16} />
-      <Sfx at={FINAL} name="whoosh" volume={0.22} />
-      <Sfx at={FINAL + 62} name="pop" volume={0.3} />
-      <Sfx at={FINAL + 110} name="ding" volume={0.3} />
+      <Sfx at={beatStart(5) + speechStart(6)} name="shimmer" volume={0.12} />
+      <Sfx at={FINAL - 2} name="whoosh" volume={0.18} />
+      <Sfx at={sync(7, OUT_C)[0]} name="ding" volume={0.22} />
     </AbsoluteFill>
   );
 };
