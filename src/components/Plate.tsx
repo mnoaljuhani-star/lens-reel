@@ -41,6 +41,9 @@ const has = (name: string) => getStaticFiles().some((s) => s.name === name);
 /** Full-scene clip (e.g. generated with Gemini/Veo, character already in it): clips/0N.mp4 */
 export const clipFor = (look: Look) => {
   const name = look.bg.replace(/^bg\//, "clips/").replace(/\.\w+$/, ".mp4");
+  // lip-synced version (scripts/lipsync.py) when present
+  const talk = name.replace(/^clips\//, "clips/talk/");
+  if (has(talk)) return talk;
   return has(name) ? name : null;
 };
 

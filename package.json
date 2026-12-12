@@ -9,6 +9,8 @@
     "cover": "remotion still src/index.ts Cover out/cover.png",
     "sfx": "python3 scripts/make_sfx.py",
     "voice": "python3 scripts/voice_timing.py",
+    "music": "python3 scripts/make_music.py",
+    "lipsync": "python3 scripts/lipsync.py",
     "clips": "python3 scripts/prep_clips.py"
   },
   "dependencies": {

@@ -14,8 +14,8 @@ import { Scene7 } from "./scenes/Scene7";
 import { FPS, SCENES, TOTAL_FRAMES, TRANS, VOICE_RATE } from "./timeline";
 
 const COMPONENTS = [Scene1, Scene2, Scene3, Scene4, Scene5, Scene6, Scene7];
-const MUSIC_FULL = 0.55;
-const MUSIC_DUCKED = 0.2; // under the voice
+const MUSIC_FULL = 0.3; // calm bed between lines
+const MUSIC_DUCKED = 0.13; // under the voice — the voice always stays on top
 
 // global [start, end] frames where someone is speaking
 const SPEECH = SCENES.filter((s) => s.voice.file).map((s) => [

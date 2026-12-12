@@ -25,3 +25,9 @@ The character is the original artwork from `assets/character-sheet.png`, cut out
 - `npm run cover` — render the cover still `out/cover.png`
 
 In a container without Remotion's browser download, set `REMOTION_BROWSER=/path/to/chrome-headless-shell`.
+
+## Voice, music and lip sync
+
+- `assets/voice/full-take.mp3` is the ElevenLabs take; `assets/voice/01–07.mp3` are its seven lines, levelled to about −16 LUFS so the voice is the loudest layer.
+- `npm run music` synthesizes the calm background bed `assets/music.mp3`. It plays at 30% between lines and drops to 13% under the voice; all sound effects play at half volume.
+- `npm run lipsync` tracks the lens's eyes and mouth in `assets/clips/0N.mp4`, paints out the clip's own mouth and draws a new one that opens with the voice line. It writes `assets/clips/talk/0N.mp4`, which the reel uses when present. Re-run it after changing the clips or the voice.
