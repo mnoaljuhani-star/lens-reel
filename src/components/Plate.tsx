@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, getStaticFiles, Img, random, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, getStaticFiles, Img, OffthreadVideo, random, staticFile, useCurrentFrame } from "remotion";
 import { push } from "../lib/anim";
 import { Look } from "../looks";
 
@@ -36,21 +36,38 @@ export const Camera: React.FC<{ dur: number; jolt?: number; joltAt?: number; pul
   );
 };
 
+const has = (name: string) => getStaticFiles().some((s) => s.name === name);
+
+/** Full-scene clip (e.g. generated with Gemini/Veo, character already in it): clips/0N.mp4 */
+export const clipFor = (look: Look) => {
+  const name = look.bg.replace(/^bg\//, "clips/").replace(/\.\w+$/, ".mp4");
+  return has(name) ? name : null;
+};
+
+/** Background plate: a moving plate bg/0N.mp4 if present, else the still bg/0N.jpg, else a gradient. */
 export const Plate: React.FC<{ look: Look }> = ({ look }) => {
-  const has = getStaticFiles().some((s) => s.name === look.bg);
+  const video = look.bg.replace(/\.\w+$/, ".mp4");
+  const blur = `blur(${look.bgBlur}px)`;
+  const fill: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover", filter: blur };
   return (
     <AbsoluteFill style={{ transform: "scale(1.04)", transformOrigin: "50% 50%" }}>
-      {has ? (
-        <Img
-          src={staticFile(look.bg)}
-          style={{ width: "100%", height: "100%", objectFit: "cover", filter: `blur(${look.bgBlur}px)` }}
-        />
+      {has(video) ? (
+        <OffthreadVideo src={staticFile(video)} muted style={fill} />
+      ) : has(look.bg) ? (
+        <Img src={staticFile(look.bg)} style={fill} />
       ) : (
         <AbsoluteFill style={{ background: `linear-gradient(180deg, ${look.fallback[0]}, ${look.fallback[1]})` }} />
       )}
     </AbsoluteFill>
   );
 };
+
+/** Plays a full-scene clip, cropped to fill the vertical frame. */
+export const ClipPlate: React.FC<{ src: string; position?: string }> = ({ src, position = "50% 50%" }) => (
+  <AbsoluteFill>
+    <OffthreadVideo src={staticFile(src)} muted style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: position }} />
+  </AbsoluteFill>
+);
 
 /** Subtle animated film grain + vignette to glue the composite together. */
 export const Grain: React.FC = () => {
