@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, getStaticFiles, interpolate, Sequence, staticFile } from "remotion";
 import "./fonts";
+import { Logo } from "./components/Logo";
 import { Sfx } from "./components/Sfx";
 import { TransitionWrap } from "./components/Stage";
 import { Scene1 } from "./scenes/Scene1";
@@ -53,6 +54,7 @@ export const LensReel: React.FC = () => {
       {SCENES.slice(1).map((s, i) => (
         <Sfx key={`t${i}`} at={s.from - 3} name="whoosh" volume={0.3} />
       ))}
+      <Logo />
       {files.includes("music.mp3") ? <Audio src={staticFile("music.mp3")} volume={musicVolume} /> : null}
     </AbsoluteFill>
   );

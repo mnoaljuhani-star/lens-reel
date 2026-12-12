@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import "./fonts";
 import { FONT } from "./fonts";
+import { Logo } from "./components/Logo";
 import { Scene1 } from "./scenes/Scene1";
 import { SCENES } from "./timeline";
 
@@ -9,6 +10,7 @@ import { SCENES } from "./timeline";
 export const Cover: React.FC = () => (
   <AbsoluteFill>
     <Scene1 dur={SCENES[0].len} cover />
+    <Logo fadeIn={false} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 520, display: "flex", justifyContent: "center" }}>
       <div
         dir="rtl"
