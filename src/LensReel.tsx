@@ -10,7 +10,7 @@ import { Scene4 } from "./scenes/Scene4";
 import { Scene5 } from "./scenes/Scene5";
 import { Scene6 } from "./scenes/Scene6";
 import { Scene7 } from "./scenes/Scene7";
-import { FPS, SCENES, TOTAL_FRAMES, TRANS } from "./timeline";
+import { FPS, SCENES, TOTAL_FRAMES, TRANS, VOICE_RATE } from "./timeline";
 
 const COMPONENTS = [Scene1, Scene2, Scene3, Scene4, Scene5, Scene6, Scene7];
 const MUSIC_FULL = 0.55;
@@ -46,7 +46,7 @@ export const LensReel: React.FC = () => {
             <TransitionWrap id={`s${i}`} enter={s.enter} exit={next?.enter} dur={dur}>
               <Comp dur={dur} />
             </TransitionWrap>
-            {s.voice.file && files.includes(s.voice.file) ? <Audio src={staticFile(s.voice.file)} /> : null}
+            {s.voice.file && files.includes(s.voice.file) ? <Audio src={staticFile(s.voice.file)} playbackRate={VOICE_RATE} /> : null}
           </Sequence>
         );
       })}

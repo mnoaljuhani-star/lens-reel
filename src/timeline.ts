@@ -3,7 +3,7 @@ import { VOICE_LINES } from "./script";
 
 export const FPS = 30;
 export const TRANS = 10; // soft whip-pan, frames
-export const TAIL = 0.4; // seconds after each voice line
+export const TAIL = 0.4; // minimum seconds after each voice line
 
 export type TransitionType = "dissolve" | "whip";
 
@@ -75,19 +75,41 @@ const estimateWords = (line: string, v: VoiceInfo) => {
   return out;
 };
 
-const voices = (timing as { scenes: VoiceInfo[] }).scenes;
+const rawVoices = (timing as { scenes: VoiceInfo[] }).scenes;
+
+/** The reel is always exactly 30s (900 frames), like the first cut.
+ *  - Voice lines fit: each scene gets its line + 0.4s, and the spare time is shared out
+ *    in proportion, so every scene breathes a little longer.
+ *  - Voice lines too long: all lines are sped up by the same small factor (pitch kept)
+ *    so they fit; VOICE_RATE says by how much. */
+export const TOTAL_FRAMES = 900;
+const BUDGET = TOTAL_FRAMES / FPS - rawVoices.length * TAIL; // seconds available for speech
+const natural = rawVoices.reduce((a, v) => a + v.duration, 0);
+export const VOICE_RATE = Math.max(1, natural / BUDGET);
+if (VOICE_RATE > 1.15) {
+  console.warn(`Voice lines are ${natural.toFixed(1)}s; sped up x${VOICE_RATE.toFixed(2)} to fit 30s. Consider shorter takes.`);
+}
+const scaleV = (v: VoiceInfo): VoiceInfo => ({
+  ...v,
+  duration: v.duration / VOICE_RATE,
+  speech: v.speech.map((x) => x / VOICE_RATE),
+  silences: v.silences.map((g) => g.map((x) => x / VOICE_RATE)),
+});
+const voices = rawVoices.map(scaleV);
 
 export const SCENES: SceneInfo[] = (() => {
+  const need = voices.map((v) => (v.duration + TAIL) * FPS);
+  const k = TOTAL_FRAMES / need.reduce((a, b) => a + b, 0); // >= 1 after the speed-up
+  const lens = need.map((n) => Math.round(n * k));
+  lens[lens.length - 1] += TOTAL_FRAMES - lens.reduce((a, b) => a + b, 0); // exact 900
   let from = 0;
   return voices.map((v, i) => {
-    const len = Math.round((v.duration + TAIL) * FPS);
-    const s: SceneInfo = { from, len, enter: i === 0 ? undefined : "whip", voice: v, words: estimateWords(VOICE_LINES[i], v) };
-    from += len;
+    const s: SceneInfo = { from, len: lens[i], enter: i === 0 ? undefined : "whip", voice: v, words: estimateWords(VOICE_LINES[i], v) };
+    from += lens[i];
     return s;
   });
 })();
 
-export const TOTAL_FRAMES = SCENES.reduce((a, s) => a + s.len, 0);
 
 /** Local frame at which `word` (the n-th occurrence) is spoken in scene i. */
 export const spoken = (i: number, word: string, n = 0, fallback = 0) => {
