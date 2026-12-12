@@ -35,7 +35,7 @@ export const Scene2: React.FC<{ dur: number }> = ({ dur }) => {
           <SoapBubbles x={L.x} y={L.footY - H * 0.35} start={A} count={6} spread={L.width * 1.2} />
         </>
       }
-      ui={<KineticCard text={TXT} badge="١" times={cardTimes(I, TXT)} top={300} fontSize={66} highlight={["اغسل", "ونشّفها"]} />}
+      ui={<KineticCard text={TXT} badge="١" times={cardTimes(I, TXT)} top={300} fontSize={46} highlight={["اغسل", "ونشّفها"]} />}
     >
       <Sfx at={0} name="water" volume={0.35} />
       <Sfx at={END + 10} name="tap" volume={0.35} />

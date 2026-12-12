@@ -36,7 +36,7 @@ export const Scene4: React.FC<{ dur: number }> = ({ dur }) => {
           <Character look={L} pose={pose} turn={turn} tilt={lean} />
         </>
       }
-      ui={<KineticCard text={TXT} badge="٣" times={cardTimes(I, TXT)} top={300} fontSize={64} highlight={["جديد"]} />}
+      ui={<KineticCard text={TXT} badge="٣" times={cardTimes(I, TXT)} top={300} fontSize={44} highlight={["جديد"]} />}
     >
       <Sfx at={NEW + 6} name="pour" volume={0.45} />
     </Shot>

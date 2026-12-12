@@ -48,8 +48,8 @@ const MonthFlip: React.FC<{ f: number; appearAt: number; flips: number[]; top: n
         ...extra,
       }}
     >
-      <span style={{ fontSize: 92, lineHeight: 1, color: k === 2 ? "#2363e0" : "#1d2440", paddingTop: 10 }}>{STEPS[k][0]}</span>
-      <span style={{ fontSize: 54, paddingTop: 8 }}>{STEPS[k][1]}</span>
+      <span style={{ fontSize: 72, lineHeight: 1, color: k === 2 ? "#2363e0" : "#1d2440", paddingTop: 10 }}>{STEPS[k][0]}</span>
+      <span style={{ fontSize: 42, paddingTop: 8 }}>{STEPS[k][1]}</span>
     </div>
   );
   return (
@@ -114,7 +114,7 @@ export const Scene6: React.FC<{ dur: number }> = ({ dur }) => {
       }
       ui={
         <>
-          <KineticCard text={TXT} badge="٥" times={cardTimes(I, TXT)} top={300} fontSize={62} highlight={["٣", "شهور"]} />
+          <KineticCard text={TXT} badge="٥" times={cardTimes(I, TXT)} top={300} fontSize={44} highlight={["٣", "شهور"]} />
           <MonthFlip f={f} appearAt={START + 4} flips={[F1 - 4, F2 - 4]} top={CHIP.top} left={CHIP.left} width={CHIP.width} />
           <MinimalIcon kind="check" at={CHECK} size={130} x={CHIP.checkX} y={CHIP.checkY} />
         </>

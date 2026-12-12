@@ -28,7 +28,7 @@ export const KineticCard: React.FC<Props> = ({
   top,
   badge,
   fontSize = 66,
-  maxWidth = 940,
+  maxWidth = 860,
   exitAt,
   wordGap = 4,
   color = "#1d2a5c",
@@ -71,13 +71,13 @@ export const KineticCard: React.FC<Props> = ({
           backdropFilter: "blur(24px) saturate(1.4)",
           WebkitBackdropFilter: "blur(24px) saturate(1.4)",
           border: "1.5px solid rgba(255,255,255,0.85)",
-          borderRadius: small ? 34 : 48,
-          padding: small ? "20px 38px 16px" : badge ? "34px 50px 30px 50px" : "32px 50px 28px",
+          borderRadius: fontSize * 0.62,
+          padding: `${fontSize * 0.42}px ${fontSize * 0.7}px ${fontSize * 0.32}px`,
           boxShadow:
             "0 20px 50px rgba(0,0,0,0.16), 0 4px 12px rgba(0,0,0,0.08)",
           display: "flex",
           alignItems: "center",
-          gap: 26,
+          gap: fontSize * 0.4,
         }}
       >
         {badge ? (

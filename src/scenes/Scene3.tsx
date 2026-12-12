@@ -12,13 +12,13 @@ import { cardTimes, spoken, speechEnd } from "../timeline";
 const I = 2;
 const L = LOOKS[I];
 const T1 = "نظّفني بالمحلول المخصص بس";
-const T2 = "لا موية… ولا ريق!";
+const T2 = "لا موية أبداً!";
 
 export const Scene3: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const H = characterHeight(L);
   const NO = spoken(I, "لا", 0, 80); // "لا موية"
-  const NO2 = spoken(I, "ولا", 0, NO + 14);
+  const NO2 = spoken(I, "أبداً!", 0, NO + 14);
   const END = speechEnd(I);
   const DROP_END = NO - 10;
   const env = interpolate(f, [14, 20, DROP_END, DROP_END + 6], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -42,8 +42,8 @@ export const Scene3: React.FC<{ dur: number }> = ({ dur }) => {
       }
       ui={
         <>
-          <KineticCard text={T1} badge="٢" times={t1} top={300} fontSize={66} exitAt={NO - 8} highlight={["بالمحلول", "المخصص"]} />
-          <KineticCard text={T2} times={cardTimes(I, T2)} top={320} fontSize={88} accent="#e5243b" highlight={["موية…", "ريق!"]} />
+          <KineticCard text={T1} badge="٢" times={t1} top={300} fontSize={46} exitAt={NO - 8} highlight={["بالمحلول", "المخصص"]} />
+          <KineticCard text={T2} times={cardTimes(I, T2)} top={310} fontSize={58} accent="#e5243b" highlight={["موية"]} />
         </>
       }
     >

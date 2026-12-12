@@ -39,8 +39,8 @@ export const Scene1: React.FC<{ dur: number; cover?: boolean }> = ({ dur, cover 
       ui={
         cover ? null : (
           <>
-            <KineticCard text={T1} times={cardTimes(I, T1)} top={290} fontSize={96} highlight={["عدستك!"]} />
-            <KineticCard text={T2} times={cardTimes(I, T2)} top={490} fontSize={56} />
+            <KineticCard text={T1} times={cardTimes(I, T1)} top={300} fontSize={66} highlight={["عدستك!"]} />
+            <KineticCard text={T2} times={cardTimes(I, T2)} top={430} fontSize={40} />
           </>
         )
       }

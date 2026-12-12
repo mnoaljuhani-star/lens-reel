@@ -40,8 +40,8 @@ export const Scene5: React.FC<{ dur: number }> = ({ dur }) => {
       }
       ui={
         <>
-          <KineticCard text={T1} badge="٤" times={cardTimes(I, T1)} top={300} fontSize={70} highlight={["تنام"]} accent="#e5243b" />
-          <KineticCard text={T2} times={cardTimes(I, T2)} top={530} fontSize={46} small color="#3d4560" />
+          <KineticCard text={T1} badge="٤" times={cardTimes(I, T1)} top={300} fontSize={48} highlight={["تنام"]} accent="#e5243b" />
+          <KineticCard text={T2} times={cardTimes(I, T2)} top={420} fontSize={34} small color="#3d4560" />
           {clipFor(L) ? (
             <MinimalIcon kind="x" at={SLAM} size={170} x={CLIP_ANCHOR.x + 350} y={CLIP_ANCHOR.headY - 60} />
           ) : (
