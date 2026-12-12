@@ -6,7 +6,8 @@
     "studio": "remotion studio src/index.ts",
     "logo": "python3 scripts/make_logo.py",
     "render": "remotion render src/index.ts IolMotion out/iol_motion.mp4 && remotion render src/index.ts IolMotionCharacters out/iol_motion_characters.mp4",
-    "still": "remotion still src/index.ts IolMotion out/stills/frame.png"
+    "still": "remotion still src/index.ts IolMotion out/stills/frame.png",
+    "cover": "remotion still src/index.ts Cover out/cover.png"
   },
   "dependencies": {
     "@fontsource/tajawal": "^5.3.1",

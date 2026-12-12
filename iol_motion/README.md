@@ -19,4 +19,5 @@ family-row characters. In the characters version the characters stand free on th
 Music is very soft (6%, 3% under the voices) with light pops/whooshes. `npm run logo` rebuilds `assets/logo_navy.png` from the
 grey-on-black logo. Two versions: `IolMotion` (flat icons) → `out/iol_motion.mp4` and
 `IolMotionCharacters` (the original lens characters in the cards) → `out/iol_motion_characters.mp4`;
+`npm run cover` renders the Reels cover `out/cover.png` (1080×1920; title and characters inside the 4:5 grid crop).
 `npm run render` renders the video (set `REMOTION_BROWSER` if needed).
