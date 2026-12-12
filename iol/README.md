@@ -4,7 +4,7 @@ A family story: the six IOL characters are siblings. Each one speaks about itsel
 the sibling before it watches from a step behind (leans in, nods along); near the end the next sibling
 walks in, the speaker turns to it, and the camera whip-pans over to the newcomer. No hops or bounces;
 siblings have their own contact shadow, shelf reflection and slight depth blur, and the camera drifts
-very slightly like a handheld shot. The reel runs one minute.
+very slightly like a handheld shot.
 
 Remotion project, same style as the contact lens reel (frosted-glass kinetic cards, Tajawal ExtraBold,
 numbered blue badges, soft shadows, slow push-in, whip-pan transitions, doctor logo top-right).
@@ -22,15 +22,14 @@ Output: `out/iol_reel.mp4`.
 - Scenes 1 and 8: `group.png` full screen with a slow pan (back the other way in scene 8).
 
 ## Voice (characters speak about themselves)
-- Put `00.mp3 … 07.mp3` in `iol/voice/`: 00 host intro, 01 monofocal, 02 multifocal, 03 EDOF, 04 toric,
+- `iol/voice/00.mp3 … 07.mp3` (mapped from the uploaded files by their names): 00 host intro, 01 monofocal, 02 multifocal, 03 EDOF, 04 toric,
   05 blue-light filter, 06 light adjustable, 07 host outro. Lines as spoken go in `src/script.ts`
   (`VOICE_LINES`); keep the on-screen cards (`CHAR_SCENES`) in the same words.
 - `scripts/voice_timing.py` measures each line (duration, speech start/end, pauses, per-frame loudness)
-  into `src/voice-timing.json` and copies the files to `assets/voice/`. Each scene gets at least its line + 0.4s
-  and spare time is shared out so the reel is exactly 60 s (longer only if the lines are). Words pop
-  when spoken; the loudness drives a soft glow and a gentle lean while the character talks. Without a
-  voice file a scene gets its default length (6 / 7.5 ×6 / 9 s = 60 s) and a stand-in talking rhythm.
-- Music plays at 30%, ducked to 15% under the voices. SFX: whoosh on transitions, soft pop on cards,
+  into `src/voice-timing.json` and writes loudness-normalised copies to `assets/voice/`. Each scene lasts its line + 0.4s. Words pop
+  when spoken; the voice volume drives a subtle scale (1→1.035), a soft glow and a gentle lean while the
+  character talks (no hops). Without a voice file a scene gets a default length and a stand-in rhythm.
+- Voices are normalised to about −15 LUFS; the music is very soft: 10% between lines, 5% under the voices. SFX: whoosh on transitions, soft pop on cards,
   shimmer in scene 7, ding on the save & share button.
 
 ## Commands

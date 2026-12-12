@@ -81,16 +81,9 @@ const estimateWords = (line: string, v: VoiceInfo) => {
 
 const voices = (timing as { scenes: VoiceInfo[] }).scenes;
 
-/** The reel runs one minute. Each scene lasts at least its voice line + 0.4s; spare time is
- *  shared out in proportion so the family moments (nods, walk-ins) get room to breathe. If the
- *  lines together are longer than a minute, the reel simply runs longer. */
-export const TARGET_FRAMES = 60 * FPS;
+/** Each scene lasts its voice line + 0.4s. */
 export const SCENES: SceneInfo[] = (() => {
-  const need = voices.map((v) => (v.duration + TAIL) * FPS);
-  const total = need.reduce((a, b) => a + b, 0);
-  const k = Math.max(1, TARGET_FRAMES / total);
-  const lens = need.map((n) => Math.round(n * k));
-  if (k > 1) lens[lens.length - 1] += TARGET_FRAMES - lens.reduce((a, b) => a + b, 0);
+  const lens = voices.map((v) => Math.round((v.duration + TAIL) * FPS));
   let from = 0;
   return voices.map((v, i) => {
     const len = lens[i];

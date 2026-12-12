@@ -26,7 +26,7 @@ export const LensCharacter: React.FC<Props> = ({ k, left, top, w, h, amp, talkSt
   const f = useCurrentFrame();
   const src = staticFile(`char_${k}.png`);
 
-  // ---- body motion: no hops or bounces. Talking = soft glow + a gentle lean that follows the voice.
+  // ---- body motion: no hops. Talking = subtle scale (1 → 1.035) + soft glow + gentle lean from the voice volume.
   let rot = lean;
   if (k === "edof") {
     // nudges its glasses: two little head tilts
@@ -44,7 +44,7 @@ export const LensCharacter: React.FC<Props> = ({ k, left, top, w, h, amp, talkSt
         style={{
           position: "absolute",
           inset: 0,
-          transform: `rotate(${rot}deg)`,
+          transform: `rotate(${rot}deg) scale(${1 + 0.035 * amp})`,
           transformOrigin: "50% 100%",
           filter: glow > 0.3 ? `drop-shadow(0 0 ${glow.toFixed(1)}px rgba(120,190,255,${0.35 + amp * 0.4}))` : undefined,
         }}

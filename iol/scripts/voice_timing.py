@@ -3,13 +3,13 @@
 00 = host intro, 01–06 = each lens character speaking about itself, 07 = host outro.
 For each line: duration, where speech starts/ends, the silent gaps inside it (ffmpeg
 silencedetect) and a per-frame loudness curve (30 fps, 0–1) that drives the talking
-animation. The files are copied to assets/voice/ so Remotion can serve them.
+animation. Each file is loudness-normalised to -15 LUFS into assets/voice/ (what Remotion plays),
+so every voice sits well above the music (music 10% between lines, 5% under the voices).
 Missing files get the default scene length (scene = line + 0.4s) and no audio.
 """
 import json
 import os
 import re
-import shutil
 import subprocess
 
 import numpy as np
@@ -72,7 +72,12 @@ for i in range(8):
         scenes.append({"file": None, "duration": d, "speech": [0.2, d - 0.2], "silences": [], "amp": []})
         print(f"{name}: missing, default {d + 0.4:.1f}s scene")
         continue
-    shutil.copyfile(path, os.path.join(PUBLIC, name))
+    src = path
+    path = os.path.join(PUBLIC, name)
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", src, "-af", "loudnorm=I=-15:TP=-1.5:LRA=11", "-ar", "44100", "-b:a", "192k", path],
+        check=True,
+    )
     d = probe_duration(path)
     sil = [(s, e if e is not None else d) for s, e in silences(path)]
     start, end = 0.0, d

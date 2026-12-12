@@ -9,8 +9,8 @@ import { INTRO, IntroScene, OUTRO, OutroScene } from "./scenes/GroupScene";
 import { CHAR_SCENES } from "./script";
 import { cardTimes, FPS, SCENES, speechEnd, speechStart, TOTAL_FRAMES, TRANS } from "./timeline";
 
-const MUSIC_FULL = 0.3; // between lines
-const MUSIC_DUCKED = 0.15; // under the voices
+const MUSIC_FULL = 0.1; // very soft bed between lines
+const MUSIC_DUCKED = 0.05; // barely there under the voices
 
 const SPEECH = SCENES.filter((s) => s.voice.file).map((s) => [
   s.from + Math.round(s.voice.speech[0] * FPS),
