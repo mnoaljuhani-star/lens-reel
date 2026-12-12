@@ -41,7 +41,14 @@ const estimateWords = (line: string, v: VoiceInfo) => {
   });
   const [s0, s1] = v.speech;
   const nB = phrases.length - 1;
-  const gaps = [...v.silences]
+  // merge pauses that are almost touching (a breath split in two), then keep the longest
+  const merged: number[][] = [];
+  for (const g of [...v.silences].sort((x, y) => x[0] - y[0])) {
+    const last = merged[merged.length - 1];
+    if (last && g[0] - last[1] < 0.1) last[1] = g[1];
+    else merged.push([...g]);
+  }
+  const gaps = merged
     .filter(([a, b]) => a > s0 + 0.05 && b < s1 - 0.05)
     .sort((a, b) => b[1] - b[0] - (a[1] - a[0]))
     .slice(0, nB)

@@ -35,17 +35,31 @@ CARDS = {
 # Scene -> segments: (source, t0, t1, crop-centre x at start, at end, focus line y)
 # The focus line sits just below the character's feet: below it the frame melts into a soft
 # foreground blur (depth of field), which also hides the cleaned-up caption area.
-# Scene lengths: 90,120,150,120,150,120,150 frames (+10 transition frames except the last).
+# Scene lengths follow the voice lines (see scene_needs).
 SCENES = [
-    [("solution.mp4", 0.2, 3.6, 400, 400, 615)],  # 1 intro: "أنا عدستك!"
+    [("solution.mp4", 0.1, 4.75, 400, 400, 615)],  # 1 intro: "أنا عدستك!"
     [("wash-hands.mp4", 2.5, 6.9, 530, 530, 580)],  # 2 rubbing hands, bubbles, running tap
     [("solution-long.mp4", 1.3, 4.0, 400, 400, 615), ("solution-long.mp4", 5.6, 8.3, 390, 390, 615)],  # 3 drops / "no tap water"
     [("solution-long.mp4", 10.2, 12.4, 690, 830, 572), ("solution-long.mp4", 14.8, 17.0, 560, 700, 688)],  # 4 old out / fresh in
     [("granite-bedroom.mp4", 5.05, 10.0, 610, 610, 548)],  # 5 night, warm lamp
-    [("solution.mp4", 5.4, 9.8, 400, 400, 615)],  # 6 calendar overlay
+    [("solution.mp4", 5.3, 9.98, 400, 400, 615)],  # 6 calendar overlay
     [("granite-bedroom.mp4", 0.0, 4.97, 560, 560, 556)],  # 7 outro
 ]
-NEED = [100, 130, 160, 130, 160, 130, 150]  # frames each scene must cover
+def scene_needs():
+    """Frames each scene clip must cover — same rule as src/timeline.ts (30s total, scenes sized
+    by their voice line + 0.4s, plus the 10-frame transition overlap)."""
+    import json
+    with open(os.path.join(ROOT, "src", "voice-timing.json")) as f:
+        durs = [s["duration"] for s in json.load(f)["scenes"]]
+    rate = max(1.0, sum(durs) / (900 / FPS - len(durs) * 0.4))
+    need = [(d / rate + 0.4) * FPS for d in durs]
+    k = 900 / sum(need)
+    lens = [round(n * k) for n in need]
+    lens[-1] += 900 - sum(lens)
+    return [l + (10 if i < len(lens) - 1 else 0) for i, l in enumerate(lens)]
+
+
+NEED = scene_needs()
 
 
 def read_frames(path, t0, t1):

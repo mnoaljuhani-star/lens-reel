@@ -1,67 +1,122 @@
 {
   "scenes": [
     {
-      "file": null,
-      "duration": 2.6,
+      "file": "voice/01.mp3",
+      "duration": 3.605,
       "speech": [
-        0.15,
-        2.5
+        0.0,
+        3.374
       ],
-      "silences": []
+      "silences": [
+        [
+          0.837,
+          0.971
+        ],
+        [
+          1.003,
+          1.302
+        ],
+        [
+          2.212,
+          2.335
+        ]
+      ]
     },
     {
-      "file": null,
-      "duration": 3.6,
+      "file": "voice/02.mp3",
+      "duration": 3.318,
       "speech": [
-        0.15,
-        3.5
+        0.179,
+        3.101
       ],
-      "silences": []
+      "silences": [
+        [
+          1.967,
+          2.171
+        ]
+      ]
     },
     {
-      "file": null,
-      "duration": 4.6,
+      "file": "voice/03.mp3",
+      "duration": 4.127,
       "speech": [
-        0.15,
-        4.5
+        0.175,
+        3.946
       ],
-      "silences": []
+      "silences": [
+        [
+          2.287,
+          2.516
+        ],
+        [
+          3.194,
+          3.448
+        ]
+      ]
     },
     {
-      "file": null,
-      "duration": 3.6,
+      "file": "voice/04.mp3",
+      "duration": 3.37,
       "speech": [
-        0.15,
-        3.5
+        0.145,
+        3.181
       ],
-      "silences": []
+      "silences": [
+        [
+          1.565,
+          1.846
+        ]
+      ]
     },
     {
-      "file": null,
-      "duration": 4.6,
+      "file": "voice/05.mp3",
+      "duration": 3.657,
       "speech": [
-        0.15,
-        4.5
+        0.139,
+        3.472
       ],
-      "silences": []
+      "silences": [
+        [
+          1.46,
+          1.588
+        ],
+        [
+          1.649,
+          1.945
+        ],
+        [
+          3.317,
+          3.439
+        ]
+      ]
     },
     {
-      "file": null,
-      "duration": 3.6,
+      "file": "voice/06.mp3",
+      "duration": 3.892,
       "speech": [
-        0.15,
-        3.5
+        0.145,
+        3.724
       ],
-      "silences": []
+      "silences": [
+        [
+          1.689,
+          1.856
+        ]
+      ]
     },
     {
-      "file": null,
-      "duration": 4.6,
+      "file": "voice/07.mp3",
+      "duration": 4.023,
       "speech": [
-        0.15,
-        4.5
+        0.142,
+        3.772
       ],
-      "silences": []
+      "silences": [
+        [
+          1.945,
+          2.225
+        ]
+      ]
     }
   ]
 }
