@@ -30,6 +30,13 @@ const cl = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as con
 const sp = (f: number, at: number, cfg: { damping?: number; stiffness?: number; mass?: number } = {}) =>
   spring({ frame: f - at, fps: FPS, config: { damping: 14, stiffness: 150, mass: 0.8, ...cfg } });
 const ease = (f: number, a: number, b: number, e = Easing.out(Easing.cubic)) => interpolate(f, [a, b], [0, 1], { ...cl, easing: e });
+/** one type scale for the whole video */
+const TYPE = { display: 220, h1: 52, body: 42, label: 34, pill: 36 };
+const PILL_H = 72;
+/** one size for every "family row" character (intro row and the turn row) */
+const ROW_CHAR = 130;
+const ROW_STEP = 130;
+
 const AR = (n: number) => "٠١٢٣٤٥٦٧٨٩"[n];
 
 type LensType = { name: string; benefit: string; char: string; Icon: React.FC<{ f: number; at: number }> };
@@ -169,10 +176,10 @@ const Lal: React.FC<{ f: number; at: number }> = ({ f, at }) => {
 const TYPES: LensType[] = [
   { name: "أحادية البؤرة", benefit: "رؤية واضحة لمسافة وحدة", char: "monofocal", Icon: Mono },
   { name: "متعددة البؤر", benefit: "للقريب والمتوسط والبعيد", char: "multifocal", Icon: Multi },
-  { name: "ممتدة البؤرة EDOF", benefit: "مدى رؤية متصل وسلس", char: "edof", Icon: Edof },
-  { name: "التوريك Toric", benefit: "تصحّح الاستجماتيزم", char: "toric", Icon: Toric },
+  { name: "ممتدة البؤرة", benefit: "مدى رؤية متصل وسلس", char: "edof", Icon: Edof },
+  { name: "التوريك", benefit: "تصحّح الاستجماتيزم", char: "toric", Icon: Toric },
   { name: "فلتر الضوء الأزرق", benefit: "تخفف الوهج وتريح العين", char: "bluelight", Icon: BlueFilter },
-  { name: "القابلة للتعديل بالضوء", benefit: "يُضبط نظرها بعد العملية", char: "lal", Icon: Lal },
+  { name: "القابلة للتعديل", benefit: "يُضبط نظرها بعد العملية", char: "lal", Icon: Lal },
 ];
 
 /** The original lens character (cutout), popping in with a gentle sway — never redrawn. */
@@ -263,28 +270,28 @@ const Intro: React.FC<{ f: number }> = ({ f }) => {
   const free = useFree();
   return (
     <AbsoluteFill style={{ opacity: 1 - out, transform: `scale(${1 - out * 0.08}) translateY(${-out * 40}px)` }}>
-      <Pill f={f} at={6} y={540} text="الماء الأبيض" w={300} h={78} size={44} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 580, display: "flex", justifyContent: "center", direction: "ltr" }}>
+      <Pill f={f} at={6} y={540} text="الماء الأبيض" w={280} h={PILL_H} size={TYPE.pill} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 600, display: "flex", justifyContent: "center", direction: "ltr" }}>
         {letters.map((c, i) => {
           const s = sp(f, 12 + i * 4, { damping: 12, stiffness: 160 });
           return (
-            <span key={i} style={{ fontFamily: FONT, fontWeight: 800, fontSize: 260, lineHeight: 1.2, color: NAVY, display: "inline-block", opacity: Math.min(1, s * 1.8), transform: `translateY(${(1 - s) * 70}px) scale(${0.85 + 0.15 * s})` }}>
+            <span key={i} style={{ fontFamily: FONT, fontWeight: 800, fontSize: TYPE.display, lineHeight: 1.2, color: NAVY, display: "inline-block", opacity: Math.min(1, s * 1.8), transform: `translateY(${(1 - s) * 70}px) scale(${0.85 + 0.15 * s})` }}>
               {c}
             </span>
           );
         })}
       </div>
-      <Words f={f} at={0} times={sync(0, INTRO_A)} text={INTRO_A} y={948} size={54} color={NAVY} />
-      <Words f={f} at={0} times={sync(0, INTRO_B)} text={INTRO_B} y={1028} size={46} color={SUB} weight={500} />
+      <Words f={f} at={0} times={sync(0, INTRO_A)} text={INTRO_A} y={930} size={TYPE.h1} color={NAVY} />
+      <Words f={f} at={0} times={sync(0, INTRO_B)} text={INTRO_B} y={1004} size={TYPE.body} color={SUB} weight={500} />
       {/* the family: six avatars that pop in and bounce along with the narration */}
       {TYPES.map((t, i) => {
         const at = 30 + i * 5;
         const s = sp(f, at, { damping: 10, stiffness: 180 });
-        const x = 540 + (2.5 - i) * 150;
+        const x = 540 + (2.5 - i) * ROW_STEP;
         const bob = amp * 0.1 * Math.max(0, Math.sin(f * 0.42 - i * 0.9));
         return (
           <div key={i} style={{ position: "absolute", left: x - 64, top: 1150, width: 128, height: 128, borderRadius: "50%", background: "#fff", border: `3px solid ${BORDER}`, boxShadow: "0 10px 22px rgba(40,70,120,0.10)", ...(free ? NO_FRAME : {}), transform: `scale(${f < at ? 0 : s * (1 + bob)}) translateY(${-bob * 60}px)` }}>
-            <Art t={t} f={f} at={at} size={free ? 165 : 110} x={64} y={free ? 52 : 64} />
+            <Art t={t} f={f} at={at} size={free ? ROW_CHAR : 110} x={64} y={free ? 56 : 64} />
           </div>
         );
       })}
@@ -312,14 +319,14 @@ const Beat: React.FC<{ f: number; i: number }> = ({ f, i }) => {
     <>
       <div style={{ position: "absolute", left: 250 + x, top: 470, width: 580, height: 580, borderRadius: 56, background: "rgba(255,255,255,0.97)", border: `3px solid ${BORDER}`, boxShadow: `0 24px 50px rgba(40,70,120,0.12), 0 0 ${amp * 40}px rgba(80,140,230,${amp * 0.35})`, transform: `rotate(${rot}deg)`, opacity: 1 - outP * 0.6, ...(free ? NO_FRAME : {}) }}>
         <Art t={t} f={f} at={start + 8} size={free ? 560 : 470} x={290} y={free ? 290 : 300} amp={amp} />
-        <div style={{ position: "absolute", right: 34, top: 34, width: 92, height: 92, borderRadius: "50%", background: NAVY, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 54, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 6, transform: `scale(${sp(f, start + 8, { damping: 9 })})` }}>
+        <div style={{ position: "absolute", right: 34, top: 34, width: 92, height: 92, borderRadius: "50%", background: NAVY, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: TYPE.h1, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 6, transform: `scale(${sp(f, start + 8, { damping: 9 })})` }}>
           {AR(i + 1)}
         </div>
       </div>
       <div style={{ opacity: 1 - outP, transform: `translateX(${-outP * 120}px)` }}>
-        <Words f={f} at={0} times={sync(sc, c.title)} text={c.title} y={1135} size={c.title.length > 26 ? 50 : 58} color={NAVY} />
-        <Words f={f} at={0} times={sync(sc, c.line)} text={c.line} y={1222} size={44} color={SUB} weight={500} fade={lineFade} />
-        {c.small ? <Words f={f} at={0} times={sync(sc, c.small)} text={c.small} y={1222} size={44} color={SUB} weight={500} /> : null}
+        <Words f={f} at={0} times={sync(sc, c.title)} text={c.title} y={1135} size={TYPE.h1} color={NAVY} />
+        <Words f={f} at={0} times={sync(sc, c.line)} text={c.line} y={1215} size={TYPE.body} color={SUB} weight={500} fade={lineFade} />
+        {c.small ? <Words f={f} at={0} times={sync(sc, c.small)} text={c.small} y={1215} size={TYPE.body} color={SUB} weight={500} /> : null}
       </div>
     </>
   );
@@ -333,7 +340,7 @@ const Avatars: React.FC<{ f: number }> = ({ f }) => {
   const cur = Math.max(0, Math.min(5, SCENES.findIndex((s) => f >= s.from && f < s.from + s.len) - 1));
   const free = useFree();
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1330, height: 140, display: "flex", justifyContent: "center", alignItems: "center", gap: 22, direction: "rtl", opacity: show }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1330, height: 140, display: "flex", justifyContent: "center", alignItems: "center", gap: ROW_STEP - 92, direction: "rtl", opacity: show }}>
       {TYPES.map((t, i) => {
         const active = i === cur;
         const done = i < cur;
@@ -343,7 +350,7 @@ const Avatars: React.FC<{ f: number }> = ({ f }) => {
         const size = 92;
         return (
           <div key={i} style={{ position: "relative", width: size, height: size, borderRadius: "50%", background: "#fff", border: `${active ? 5 : 3}px solid ${active ? NAVY : BORDER}`, boxShadow: active ? `0 8px 20px rgba(28,46,94,0.25), 0 0 ${amp * 26}px rgba(80,140,230,0.6)` : "0 6px 14px rgba(40,70,120,0.08)", transform: `scale(${1 + 0.28 * grow + 0.06 * amp}) translateY(${-nextHop * 26}px)`, opacity: active || done ? 1 : 0.5, overflow: free ? "visible" : "hidden", ...(free ? { ...NO_FRAME, borderRadius: 0 } : {}) }}>
-            <Art t={t} f={f} at={INTRO_END - 10} size={free ? 118 : 80} x={size / 2 - 3} y={free ? size / 2 - 8 : size / 2 - 1} amp={free ? amp : 0} />
+            <Art t={t} f={f} at={INTRO_END - 10} size={free ? ROW_CHAR : 80} x={size / 2 - 3} y={free ? size / 2 - 10 : size / 2 - 1} amp={free ? amp : 0} />
             {free && active ? <div style={{ position: "absolute", left: size / 2 - 14, bottom: -16, width: 28, height: 8, borderRadius: 4, background: NAVY }} /> : null}
           </div>
         );
@@ -365,7 +372,7 @@ const Final: React.FC<{ f: number }> = ({ f }) => {
   const free = useFree();
   return (
     <>
-      <Words f={f} at={0} times={sync(7, OUT_A)} text={OUT_A} y={330} size={50} color={NAVY} w={980} />
+      <Words f={f} at={0} times={sync(7, OUT_A)} text={OUT_A} y={330} size={TYPE.h1} color={NAVY} w={1000} />
       {TYPES.map((t, i) => {
         const at = FINAL + 6 + i * 5;
         const s = sp(f, at, { damping: 12, stiffness: 160 });
@@ -380,7 +387,7 @@ const Final: React.FC<{ f: number }> = ({ f }) => {
           return (
             <div key={i} style={{ position: "absolute", left: fx - 160, top: fy - 160, width: 320, height: 330, transform: `scale(${(0.6 + 0.4 * s) * (1 + pulse)})`, opacity: Math.min(1, s * 1.5) }}>
               <Art t={t} f={f} at={at} size={250} x={160} y={130} amp={pulse * 8} />
-              <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: 262, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 32, color: NAVY, lineHeight: 1.2 }}>
+              <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: 262, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: TYPE.label, color: NAVY, lineHeight: 1.2 }}>
                 {t.name}
               </div>
             </div>
@@ -389,13 +396,13 @@ const Final: React.FC<{ f: number }> = ({ f }) => {
         return (
           <div key={i} style={{ position: "absolute", left: cx - 225, top: cy - 95, width: 450, height: 190, borderRadius: 36, background: "rgba(255,255,255,0.97)", border: `3px solid ${BORDER}`, boxShadow: "0 14px 32px rgba(40,70,120,0.10)", transform: `scale(${(0.6 + 0.4 * s) * (1 + pulse)})`, opacity: Math.min(1, s * 1.5) }}>
             <Art t={t} f={f} at={at} size={150} x={360} y={95} amp={pulse * 8} />
-            <div dir="rtl" style={{ position: "absolute", right: 170, left: 16, top: 0, bottom: 0, display: "flex", alignItems: "center", fontFamily: FONT, fontWeight: 800, fontSize: 36, color: NAVY, lineHeight: 1.25 }}>
+            <div dir="rtl" style={{ position: "absolute", right: 170, left: 16, top: 0, bottom: 0, display: "flex", alignItems: "center", fontFamily: FONT, fontWeight: 800, fontSize: TYPE.label, color: NAVY, lineHeight: 1.25 }}>
               {t.name}
             </div>
           </div>
         );
       })}
-      <Pill f={f} at={bTimes[0] - 8} y={1172} text="الحل" w={190} h={66} size={42} />
+      <Pill f={f} at={bTimes[0] - 8} y={1172} text="الحل" w={170} h={PILL_H} size={TYPE.pill} />
       <Solution f={f} at={bTimes[0] - 6} times={bTimes} />
       <CtaButton f={f} at={cTimes[0] - 4} />
     </>
@@ -417,7 +424,7 @@ const Solution: React.FC<{ f: number; at: number; times: number[] }> = ({ f, at,
         ))}
         {tick > 0 ? <path d="M 60 84 L 70 94 L 90 70" fill="none" stroke={GREEN} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={60} strokeDashoffset={60 * (1 - tick)} /> : null}
       </svg>
-      <Words f={f} at={0} times={times} text={OUT_B} y={80} size={54} color={NAVY} x={440} w={560} />
+      <Words f={f} at={0} times={times} text={OUT_B} y={80} size={TYPE.h1} color={NAVY} x={440} w={560} />
     </div>
   );
 };
@@ -428,7 +435,7 @@ const CtaButton: React.FC<{ f: number; at: number }> = ({ f, at }) => {
   const pulse = 1 + 0.025 * Math.max(0, Math.sin(((f - at - 15) / 30) * Math.PI * 1.6));
   return (
     <div style={{ position: "absolute", top: 1356, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-      <div dir="rtl" style={{ transform: `scale(${(0.7 + 0.3 * s) * pulse})`, opacity: Math.min(1, s * 1.8), background: "linear-gradient(180deg, #2b4583 0%, #1c2e5e 100%)", borderRadius: 999, padding: "24px 60px 16px", boxShadow: "0 16px 34px rgba(28,46,94,0.35)", color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 48 }}>
+      <div dir="rtl" style={{ transform: `scale(${(0.7 + 0.3 * s) * pulse})`, opacity: Math.min(1, s * 1.8), background: "linear-gradient(180deg, #2b4583 0%, #1c2e5e 100%)", borderRadius: 999, padding: "24px 60px 16px", boxShadow: "0 16px 34px rgba(28,46,94,0.35)", color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: TYPE.body }}>
         {OUT_C}
       </div>
     </div>
@@ -463,7 +470,7 @@ const Motion: React.FC = () => {
       <AbsoluteFill style={{ opacity: end }}>
         <Img src={staticFile("logo_navy.png")} style={{ position: "absolute", right: 50, top: 96 + (1 - logo) * 12, width: 150, opacity: logo }} />
         {headerPill > 0 ? (
-          <div dir="rtl" style={{ position: "absolute", left: 540 - 220, top: 300 - 36, width: 440, height: 72, borderRadius: 36, background: NAVY, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 38, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 5, opacity: headerPill, transform: `scale(${0.85 + 0.15 * headerPill})` }}>
+          <div dir="rtl" style={{ position: "absolute", left: 540 - 220, top: 300 - 36, width: 440, height: PILL_H, borderRadius: PILL_H / 2, background: NAVY, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: TYPE.pill, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 5, opacity: headerPill, transform: `scale(${0.85 + 0.15 * headerPill})` }}>
             أنواع العدسات الصناعية
           </div>
         ) : null}

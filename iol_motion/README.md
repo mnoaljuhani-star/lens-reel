@@ -14,7 +14,8 @@ Voiced with the IOL reel's lines (`assets/voice/00–07.mp3`, loudness-normalise
 3. Ending (host): «الاختيار يعتمد على فحص عينك واحتياجك» over the whole family (reacting to the voice),
    «الحل – استشر طبيبك» and the «احفظ الفيديو وشاركه» button.
 
-In the characters version the characters stand free on the background (no card or circle around them).
+One type scale throughout (display 220, headings 52, body 42, labels 34, pills 36) and one size for the
+family-row characters. In the characters version the characters stand free on the background (no card or circle around them).
 Music is very soft (6%, 3% under the voices) with light pops/whooshes. `npm run logo` rebuilds `assets/logo_navy.png` from the
 grey-on-black logo. Two versions: `IolMotion` (flat icons) → `out/iol_motion.mp4` and
 `IolMotionCharacters` (the original lens characters in the cards) → `out/iol_motion_characters.mp4`;
