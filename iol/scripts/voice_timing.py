@@ -20,8 +20,8 @@ PUBLIC = os.path.join(ROOT, "assets", "voice")
 OUT = os.path.join(ROOT, "src", "voice-timing.json")
 FPS = 30
 SR = 16000
-# default scene lengths 4,5,5,5,5,5,5,6 s (= 40 s) minus the 0.4 s tail
-DEFAULTS = [3.6, 4.6, 4.6, 4.6, 4.6, 4.6, 4.6, 5.6]
+# default scene lengths 6, 7.5 x6, 9 s (= 60 s) minus the 0.4 s tail
+DEFAULTS = [5.6, 7.1, 7.1, 7.1, 7.1, 7.1, 7.1, 8.6]
 
 
 def probe_duration(path):

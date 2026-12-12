@@ -19,7 +19,7 @@ export type SceneInfo = {
 
 const TASHKEEL = /[ً-ْـ]/g;
 const PUNCT = /[.!؟?،,:…"«»()\-]/g;
-const SYNONYMS: Record<string, string> = { "٤٠": "أربعين" };
+const SYNONYMS: Record<string, string> = {};
 
 export const normalize = (w: string) => {
   const k = w.replace(TASHKEEL, "").replace(PUNCT, "").trim();
@@ -81,11 +81,19 @@ const estimateWords = (line: string, v: VoiceInfo) => {
 
 const voices = (timing as { scenes: VoiceInfo[] }).scenes;
 
-/** Each scene lasts its voice line + 0.4s (default lengths when a line is missing). */
+/** The reel runs one minute. Each scene lasts at least its voice line + 0.4s; spare time is
+ *  shared out in proportion so the family moments (nods, walk-ins) get room to breathe. If the
+ *  lines together are longer than a minute, the reel simply runs longer. */
+export const TARGET_FRAMES = 60 * FPS;
 export const SCENES: SceneInfo[] = (() => {
+  const need = voices.map((v) => (v.duration + TAIL) * FPS);
+  const total = need.reduce((a, b) => a + b, 0);
+  const k = Math.max(1, TARGET_FRAMES / total);
+  const lens = need.map((n) => Math.round(n * k));
+  if (k > 1) lens[lens.length - 1] += TARGET_FRAMES - lens.reduce((a, b) => a + b, 0);
   let from = 0;
   return voices.map((v, i) => {
-    const len = Math.round((v.duration + TAIL) * FPS);
+    const len = lens[i];
     const s: SceneInfo = { from, len, enter: i === 0 ? undefined : "whip", voice: v, words: estimateWords(VOICE_LINES[i], v) };
     from += len;
     return s;

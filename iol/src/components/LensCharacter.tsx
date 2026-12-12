@@ -2,7 +2,7 @@ import React from "react";
 import { Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { CharKey } from "../script";
 import { K } from "../layout";
-import { combine, hop, Pose, sp, FPS } from "../lib/anim";
+import { sp, FPS } from "../lib/anim";
 
 type Props = {
   k: CharKey;
@@ -14,46 +14,28 @@ type Props = {
   amp: number;
   talkStart: number;
   dur: number;
+  /** extra lean in degrees (towards a sibling) */
+  lean?: number;
 };
 
 const clampOpts = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
 
 /** The original cutout, placed exactly where the front pose is on its sheet, animated on top
  *  of the clean plate. All coordinates inside are sheet px of the cutout (scaled by K). */
-export const LensCharacter: React.FC<Props> = ({ k, left, top, w, h, amp, talkStart, dur }) => {
+export const LensCharacter: React.FC<Props> = ({ k, left, top, w, h, amp, talkStart, dur, lean = 0 }) => {
   const f = useCurrentFrame();
   const src = staticFile(`char_${k}.png`);
 
-  // ---- body motion
-  let x = 0;
-  let rot = 0;
-  let pose: Pose = { y: 0, sx: 1, sy: 1 };
-  if (k === "monofocal") {
-    // hops in from the right in two hops, then lands on its spot
-    const p1 = hop(f, 2, 13, 70);
-    const p2 = hop(f, 15, 13, 50);
-    x = interpolate(f, [2, 15, 28], [300, 140, 0], clampOpts);
-    pose = f < 15 ? p1 : p2;
-  }
-  // small hop when it starts talking
-  const talkHop = hop(f, talkStart - 1, 11, 22);
-  pose = combine(pose, f >= talkStart - 6 ? talkHop : { y: 0, sx: 1, sy: 1 });
+  // ---- body motion: no hops or bounces. Talking = soft glow + a gentle lean that follows the voice.
+  let rot = lean;
   if (k === "edof") {
     // nudges its glasses: two little head tilts
-    rot = -2.4 * Math.sin(interpolate(f, [talkStart + 6, talkStart + 26], [0, Math.PI], clampOpts)) +
+    rot += -2.4 * Math.sin(interpolate(f, [talkStart + 6, talkStart + 26], [0, Math.PI], clampOpts)) +
       1.6 * Math.sin(interpolate(f, [talkStart + 50, talkStart + 68], [0, Math.PI], clampOpts));
   }
-  if (k === "bluelight") {
-    // relaxed, cool sway
-    rot = 1.6 * Math.sin((f / FPS) * Math.PI * 0.7);
-  }
-  if (k === "lal") pose = { ...pose, y: pose.y + Math.sin((f / FPS) * Math.PI * 0.8) * 3 };
-
-  // talking: subtle 1 → 1.04 bounce + soft glow from the voice loudness
-  const talk = 1 + 0.04 * amp;
+  if (k === "bluelight") rot += 1.4 * Math.sin((f / FPS) * Math.PI * 0.7); // relaxed, cool sway
+  rot += amp * 1.3 * Math.sin((f / FPS) * Math.PI * 1.1); // speaks with its whole body, softly
   const glow = amp * 22;
-  const sx = pose.sx * talk;
-  const sy = pose.sy * talk;
 
   return (
     <div style={{ position: "absolute", left, top, width: w, height: h, transform: `scale(${K})`, transformOrigin: "0 0" }}>
@@ -62,7 +44,7 @@ export const LensCharacter: React.FC<Props> = ({ k, left, top, w, h, amp, talkSt
         style={{
           position: "absolute",
           inset: 0,
-          transform: `translate(${x}px, ${pose.y}px) rotate(${rot}deg) scale(${sx}, ${sy})`,
+          transform: `rotate(${rot}deg)`,
           transformOrigin: "50% 100%",
           filter: glow > 0.3 ? `drop-shadow(0 0 ${glow.toFixed(1)}px rgba(120,190,255,${0.35 + amp * 0.4}))` : undefined,
         }}
@@ -73,7 +55,7 @@ export const LensCharacter: React.FC<Props> = ({ k, left, top, w, h, amp, talkSt
         {k === "bluelight" ? <Glint src={src} w={w} h={h} f={f} at={talkStart + 10} rect={[30, 180, 300, 100]} strong /> : null}
         {k === "bluelight" ? <Glint src={src} w={w} h={h} f={f} at={dur - 40} rect={[30, 180, 300, 100]} strong /> : null}
         {k === "toric" ? <ToricAxis f={f} at={talkStart + 4} /> : null}
-        {k === "monofocal" ? <Twinkle f={f} at={34} x={34} y={262} /> : null}
+        {k === "monofocal" ? <Twinkle f={f} at={talkStart + 8} x={34} y={262} /> : null}
       </div>
     </div>
   );

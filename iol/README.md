@@ -1,5 +1,11 @@
 # IOL Reel — أنواع عدسات العين الصناعية (Instagram Reel, 1080×1920 · 30fps)
 
+A family story: the six IOL characters are siblings. Each one speaks about itself on its own set while
+the sibling before it watches from a step behind (leans in, nods along); near the end the next sibling
+walks in, the speaker turns to it, and the camera whip-pans over to the newcomer. No hops or bounces;
+siblings have their own contact shadow, shelf reflection and slight depth blur, and the camera drifts
+very slightly like a handheld shot. The reel runs one minute.
+
 Remotion project, same style as the contact lens reel (frosted-glass kinetic cards, Tajawal ExtraBold,
 numbered blue badges, soft shadows, slow push-in, whip-pan transitions, doctor logo top-right).
 Output: `out/iol_reel.mp4`.
@@ -20,10 +26,10 @@ Output: `out/iol_reel.mp4`.
   05 blue-light filter, 06 light adjustable, 07 host outro. Lines as spoken go in `src/script.ts`
   (`VOICE_LINES`); keep the on-screen cards (`CHAR_SCENES`) in the same words.
 - `scripts/voice_timing.py` measures each line (duration, speech start/end, pauses, per-frame loudness)
-  into `src/voice-timing.json` and copies the files to `assets/voice/`. Each scene = its line + 0.4s;
-  words pop when spoken; the loudness drives the talking bounce (scale 1→1.04) and soft glow, with a small
-  hop when the character starts talking. Without a voice file a scene gets its default length
-  (4/5/5/5/5/5/5/6 s = 40 s) and a stand-in talking rhythm.
+  into `src/voice-timing.json` and copies the files to `assets/voice/`. Each scene gets at least its line + 0.4s
+  and spare time is shared out so the reel is exactly 60 s (longer only if the lines are). Words pop
+  when spoken; the loudness drives a soft glow and a gentle lean while the character talks. Without a
+  voice file a scene gets its default length (6 / 7.5 ×6 / 9 s = 60 s) and a stand-in talking rhythm.
 - Music plays at 30%, ducked to 15% under the voices. SFX: whoosh on transitions, soft pop on cards,
   shimmer in scene 7, ding on the save & share button.
 
