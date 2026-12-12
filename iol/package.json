@@ -1,0 +1,23 @@
+{
+  "name": "iol-reel",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "cut": "python3 scripts/cut_characters.py",
+    "prep": "python3 scripts/make_sfx.py && python3 scripts/voice_timing.py",
+    "render": "npm run prep && remotion render src/index.ts IolReel out/iol_reel.mp4",
+    "stills": "python3 scripts/voice_timing.py && node scripts/stills.mjs"
+  },
+  "dependencies": {
+    "@fontsource/tajawal": "^5.3.1",
+    "@remotion/cli": "^4.0.549",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.32",
+    "typescript": "^5.9.3"
+  }
+}
