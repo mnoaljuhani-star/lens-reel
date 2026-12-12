@@ -1,69 +1,105 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
-import { Background, PALETTES } from "../components/Background";
+import { interpolate, useCurrentFrame, Easing } from "remotion";
 import { Character } from "../components/Character";
+import { MinimalIcon } from "../components/Icons";
 import { KineticCard } from "../components/KineticCard";
-import { SparkleBurst } from "../components/Particles";
-import { Calendar, GreenCheck } from "../components/Props";
+import { Dust } from "../components/Particles";
 import { Sfx } from "../components/Sfx";
-import { Layer } from "../components/Stage";
+import { Shot } from "../components/Shot";
+import { FONT } from "../fonts";
 import { combine, hop, sp } from "../lib/anim";
+import { LOOKS } from "../looks";
 
+const L = LOOKS[5];
 const TXT = "التزم بمدة الاستخدام وغيّر العلبة كل ٣ شهور";
-const PAGES: [string, string][] = [
+const STEPS: [string, string][] = [
   ["١", "شهر"],
   ["٢", "شهرين"],
   ["٣", "شهور"],
 ];
-const FLIPS = [24, 48];
-const CHECK = 72;
+const ROLLS = [26, 50];
+const CHECK = 74;
+
+/** Frosted counter chip: the number rolls 1 → 2 → 3 months. */
+const MonthChip: React.FC<{ f: number }> = ({ f }) => {
+  const appear = sp(f, 12, { damping: 18 });
+  const roll = (s: number) =>
+    interpolate(f, [s, s + 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
+  const pos = roll(ROLLS[0]) + roll(ROLLS[1]); // 0..2
+  const ROW = 120;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 540 - 190,
+        top: 640,
+        width: 380,
+        height: 150,
+        borderRadius: 40,
+        background: "rgba(255,255,255,0.8)",
+        backdropFilter: "blur(24px) saturate(1.4)",
+        WebkitBackdropFilter: "blur(24px) saturate(1.4)",
+        border: "1.5px solid rgba(255,255,255,0.85)",
+        boxShadow: "0 20px 50px rgba(0,0,0,0.16)",
+        opacity: appear,
+        transform: `translateY(${(1 - appear) * 30}px)`,
+        overflow: "hidden",
+      }}
+    >
+      <div style={{ position: "absolute", left: 0, right: 0, top: 15 - pos * ROW }}>
+        {STEPS.map(([n, label], i) => (
+          <div
+            key={i}
+            dir="rtl"
+            style={{
+              height: ROW,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 22,
+              fontFamily: FONT,
+              fontWeight: 800,
+              color: "#1d2440",
+              opacity: 1 - Math.min(1, Math.abs(pos - i)),
+            }}
+          >
+            <span style={{ fontSize: 96, color: i === 2 ? "#2363e0" : "#1d2440", lineHeight: 1 }}>{n}</span>
+            <span style={{ fontSize: 56 }}>{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 export const Scene6: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const fl = (s: number) => interpolate(f, [s, s + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const idx = f < FLIPS[0] + 12 ? 0 : f < FLIPS[1] + 12 ? 1 : 2;
-  const flipT = idx === 0 ? fl(FLIPS[0]) : idx === 1 ? fl(FLIPS[1]) : 1;
-  const calIn = sp(f, 4, { damping: 11 });
-  const pulse = 1 + 0.06 * Math.max(0, Math.sin(((f - (FLIPS[1] + 12)) / 10) * Math.PI)) * (f > FLIPS[1] + 12 && f < FLIPS[1] + 22 ? 1 : 0);
-  const check = sp(f, CHECK, { damping: 8, stiffness: 180 });
-  const checkDraw = interpolate(f, [CHECK + 4, CHECK + 14], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const pose = combine(hop(f, CHECK + 4, 14, 140), hop(f, CHECK + 26, 12, 80));
-  const watch = interpolate(f, [10, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const pose = combine(hop(f, CHECK + 4, 12, 46), hop(f, CHECK + 24, 10, 26));
 
   return (
-    <AbsoluteFill>
-      <Background palette={PALETTES.peach} seed="s6" dur={dur} />
-      <Layer depth="mid" dur={dur}>
-        <Character x={790} footY={1480} width={420} pose={pose} tilt={-5 * watch} />
-      </Layer>
-      <Layer depth="front" dur={dur}>
-        <div
-          style={{
-            position: "absolute",
-            left: 90,
-            top: 880,
-            transform: `translateY(${(1 - calIn) * 600}px) rotate(${(1 - calIn) * -20 - 4}deg) scale(${pulse})`,
-          }}
-        >
-          <Calendar size={380} value={PAGES[idx]} next={PAGES[Math.min(2, idx + 1)]} flipT={idx < 2 ? flipT : 0} />
-          {f >= CHECK ? (
-            <div style={{ position: "absolute", left: 290, top: -70, transform: `scale(${check}) rotate(${(1 - check) * -60}deg)` }}>
-              <GreenCheck size={160} progress={checkDraw} style={{ filter: "drop-shadow(0 12px 20px rgba(10,120,60,0.35))" }} />
-            </div>
-          ) : null}
-        </div>
-        <SparkleBurst x={330} y={1110} at={CHECK + 4} radius={300} count={9} seed="s6s" color="#ffe066" />
-      </Layer>
-      <Layer depth="ui" dur={dur}>
-        <KineticCard text={TXT} badge="٥" start={6} top={300} fontSize={62} wordGap={3} highlight={["٣", "شهور"]} />
-      </Layer>
-      <Sfx at={4} name="whoosh" volume={0.35} />
-      <Sfx at={6} name="pop" />
-      <Sfx at={FLIPS[0]} name="whoosh" volume={0.45} />
-      <Sfx at={FLIPS[1]} name="whoosh" volume={0.45} />
-      <Sfx at={CHECK} name="ding" volume={0.8} />
-      <Sfx at={CHECK + 4} name="boing" volume={0.5} />
-      <Sfx at={CHECK + 26} name="boing" volume={0.35} />
-    </AbsoluteFill>
+    <Shot
+      look={L}
+      dur={dur}
+      world={
+        <>
+          <Dust color={L.dust} seed="d6" />
+          <Character look={L} pose={pose} />
+        </>
+      }
+      ui={
+        <>
+          <KineticCard text={TXT} badge="٥" start={6} top={300} fontSize={62} wordGap={3} highlight={["٣", "شهور"]} />
+          <MonthChip f={f} />
+          <MinimalIcon kind="check" at={CHECK} size={130} x={540 + 190 + 60} y={715} />
+        </>
+      }
+    >
+      <Sfx at={6} name="pop" volume={0.6} />
+      <Sfx at={12} name="pop" volume={0.4} />
+      <Sfx at={ROLLS[0]} name="click" volume={0.6} />
+      <Sfx at={ROLLS[1]} name="click" volume={0.6} />
+      <Sfx at={CHECK} name="ding" volume={0.6} />
+      <Sfx at={CHECK + 16} name="tap" volume={0.4} />
+    </Shot>
   );
 };

@@ -1,78 +1,101 @@
 import React from "react";
 import { Img, staticFile, useCurrentFrame } from "remotion";
-import { breathe, floatY, Pose } from "../lib/anim";
+import { breathe, Pose } from "../lib/anim";
+import { Look } from "../looks";
 
 // Source cut-outs (pixel sizes) — both cropped from the same sheet, so they share scale.
-const FRONT = { w: 453, h: 454 };
-const SIDE = { w: 206, h: 493 };
+const FRONT = { w: 453, h: 454, file: "character-front.png" };
+const SIDE = { w: 206, h: 493, file: "character-side.png" };
 
 export type CharacterProps = {
-  x: number; // centre x
-  footY: number; // floor line y
-  width: number; // rendered width of the FRONT pose
-  pose?: Pose; // hop / squash
-  rotate?: number; // deg, around feet
-  tilt?: number; // deg, around body centre (lean / sleepy tilt)
-  turn?: number; // 0 = front, 1 = side (flip animation in between)
-  sideFacing?: 1 | -1; // side image faces left by default; -1 mirrors to face right
-  offsetX?: number;
+  look: Look;
+  pose?: Pose; // small hops / squash
+  rotate?: number; // deg, around the feet
+  tilt?: number; // deg, around the body
+  turn?: number; // 0 = front, 1 = side (quick flip in between)
+  sideFacing?: 1 | -1; // side image faces left; -1 mirrors it to face right
+  dx?: number; // x offset from the look's anchor
   opacity?: number;
-  float?: boolean;
   breathPeriod?: number;
-  shadowOpacity?: number;
 };
 
 export const Character: React.FC<CharacterProps> = ({
-  x,
-  footY,
-  width,
+  look,
   pose = { y: 0, sx: 1, sy: 1 },
   rotate = 0,
   tilt = 0,
   turn = 0,
   sideFacing = 1,
-  offsetX = 0,
+  dx = 0,
   opacity = 1,
-  float = true,
-  breathPeriod = 1.8,
-  shadowOpacity = 0.28,
+  breathPeriod = 2.4,
 }) => {
   const frame = useCurrentFrame();
-  const k = width / FRONT.w;
-  const showSide = turn >= 0.5;
-  const img = showSide ? SIDE : FRONT;
+  const k = look.width / FRONT.w;
+  const img = turn >= 0.5 ? SIDE : FRONT;
   const w = img.w * k;
   const h = img.h * k;
-  // flip: squash X to 0 and back while swapping the image
   const flipScale = Math.max(0.02, Math.abs(Math.cos(turn * Math.PI)));
-  const mirror = showSide ? sideFacing : 1;
+  const mirror = turn >= 0.5 ? sideFacing : 1;
   const b = breathe(frame, breathPeriod);
-  const fy = float ? floatY(frame, 9) - 9 : 0;
-  const lift = -pose.y - fy; // height above floor
-  const shadowScale = Math.max(0.35, 1 - lift / 420);
+  const lift = Math.max(0, -pose.y);
+  const x = look.x + dx;
+  const src = staticFile(img.file);
+  const cssDeg = 90 - look.lightFrom; // gradient pointing toward the light
+  const mask: React.CSSProperties = {
+    position: "absolute",
+    inset: 0,
+    WebkitMaskImage: `url(${src})`,
+    WebkitMaskSize: "100% 100%",
+    maskImage: `url(${src})`,
+    maskSize: "100% 100%",
+  };
+  const shadowFade = Math.max(0, 1 - lift / 160);
 
   return (
     <>
-      {/* soft contact shadow */}
+      {/* long cast shadow (stays on the surface, fades when the character lifts off) */}
       <div
         style={{
           position: "absolute",
-          left: x + offsetX - width * 0.42,
-          top: footY - 26,
-          width: width * 0.84,
-          height: 52,
+          left: x - w / 2,
+          top: look.footY - h,
+          width: w,
+          height: h,
+          transformOrigin: "50% 100%",
+          // len > 0: cast back along the surface (away from the camera); len < 0: toward the camera
+          transform: `skewX(${look.shadow.skew}deg) scale(${flipScale * mirror * pose.sx}, ${look.shadow.len})`,
+          opacity: look.shadow.opacity * shadowFade * opacity,
+          filter: `brightness(0) blur(${look.shadow.blur}px)`,
+          mixBlendMode: "multiply",
+          // fade the shadow out with distance from the feet
+          WebkitMaskImage: "linear-gradient(to top, #000 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0) 100%)",
+          maskImage: "linear-gradient(to top, #000 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0) 100%)",
+        }}
+      >
+        <Img src={src} style={{ width: "100%", height: "100%" }} />
+      </div>
+      {/* contact shadow (ambient occlusion under the feet) */}
+      <div
+        style={{
+          position: "absolute",
+          left: x - look.width * 0.3,
+          top: look.footY - 12,
+          width: look.width * 0.6,
+          height: 24,
           borderRadius: "50%",
-          background: "radial-gradient(ellipse at center, rgba(40,50,110,0.55) 0%, rgba(40,50,110,0) 70%)",
-          opacity: opacity * shadowOpacity * 2 * shadowScale,
-          transform: `scale(${shadowScale})`,
-          filter: "blur(6px)",
+          background: "radial-gradient(ellipse at center, rgba(10,10,20,0.7) 0%, rgba(10,10,20,0.25) 45%, rgba(10,10,20,0) 72%)",
+          opacity: opacity * Math.max(0.15, 1 - lift / 90),
+          transform: `scaleX(${Math.max(0.6, 1 - lift / 300)})`,
+          filter: "blur(3px)",
+          mixBlendMode: "multiply",
         }}
       />
       <div
         style={{
           position: "absolute",
-          left: x + offsetX - w / 2,
-          top: footY - h + pose.y + fy,
+          left: x - w / 2,
+          top: look.footY - h + pose.y,
           width: w,
           height: h,
           opacity,
@@ -80,13 +103,23 @@ export const Character: React.FC<CharacterProps> = ({
           transform: `rotate(${rotate}deg) scale(${pose.sx * flipScale * mirror}, ${pose.sy * b})`,
         }}
       >
-        <div style={{ width: "100%", height: "100%", transform: `rotate(${tilt}deg)`, transformOrigin: "50% 70%" }}>
-          <Img
-            src={staticFile(showSide ? "character-side.png" : "character-front.png")}
-            style={{ width: "100%", height: "100%", filter: "drop-shadow(0 18px 24px rgba(60,70,140,0.18))" }}
+        <div style={{ position: "absolute", inset: 0, transform: `rotate(${tilt}deg)`, transformOrigin: "50% 80%" }}>
+          <Img src={src} style={{ width: "100%", height: "100%", filter: look.grade }} />
+          {/* colour wash so the character takes on the room's light */}
+          <div style={{ ...mask, background: look.tint, opacity: look.tintOpacity, mixBlendMode: "soft-light" }} />
+          {/* rim light from the light source side */}
+          <div
+            style={{
+              ...mask,
+              background: `linear-gradient(${cssDeg * mirror}deg, rgba(0,0,0,0) 55%, ${look.rim} 100%)`,
+              opacity: look.rimOpacity,
+              mixBlendMode: "screen",
+            }}
           />
         </div>
       </div>
     </>
   );
 };
+
+export const characterHeight = (look: Look) => (454 * look.width) / 453;

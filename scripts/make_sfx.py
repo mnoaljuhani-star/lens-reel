@@ -1,4 +1,4 @@
-"""Generate simple synthesized SFX into assets/sfx (pop, whoosh, boing, ding, slam, drip, sparkle)."""
+"""Generate simple synthesized SFX into assets/sfx (pop, whoosh, ding, thud, tap, click, drip)."""
 import os
 import wave
 import numpy as np
@@ -42,8 +42,7 @@ def save(name, x, gain=0.9):
 
 # pop: quick downward blip
 d = 0.12
-x = sweep(1100, 260, d, 0.5) * np.exp(-t(d) * 38)
-x[:60] += rng.normal(0, 0.6, 60) * np.linspace(1, 0, 60)
+x = sweep(700, 220, d, 0.5) * np.exp(-t(d) * 45)
 save("pop", x, 0.8)
 
 # whoosh: band-passed noise swell
@@ -59,39 +58,34 @@ for i, v in enumerate(n):
 y = y - lowpass(y, 0.02)
 save("whoosh", y * env, 0.7)
 
-# boing: wobbly spring
-d = 0.55
-tt = t(d)
-f = 160 + 180 * (1 - np.exp(-tt * 9)) + 35 * np.sin(2 * np.pi * 14 * tt) * np.exp(-tt * 5)
-x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 6)
-save("boing", x, 0.8)
-
 # ding: bell
 d = 1.4
 tt = t(d)
 x = sum(a * np.sin(2 * np.pi * fr * tt) * np.exp(-tt * k) for fr, a, k in [(1318, 1, 3.2), (2637, 0.45, 5), (3951, 0.25, 7), (1980, 0.2, 4)])
 save("ding", x, 0.65)
 
-# slam: thump + crunch
-d = 0.6
+# thud: soft, deep impact (for the minimal ✕)
+d = 0.5
 tt = t(d)
-x = sweep(140, 40, d, 0.4) * np.exp(-tt * 7) * 1.2
-nz = rng.normal(0, 1, len(tt)) * np.exp(-tt * 22)
-x += lowpass(nz, 0.25) * 1.5
-save("slam", np.tanh(x * 2.2), 0.9)
+x = sweep(110, 45, d, 0.4) * np.exp(-tt * 10)
+x += lowpass(rng.normal(0, 1, len(tt)) * np.exp(-tt * 40), 0.15) * 0.8
+save("thud", np.tanh(x * 1.5), 0.85)
+
+# tap: tiny footstep on a hard surface
+d = 0.09
+tt = t(d)
+x = lowpass(rng.normal(0, 1, len(tt)), 0.35) * np.exp(-tt * 70) + np.sin(2 * np.pi * 380 * tt) * np.exp(-tt * 60) * 0.6
+save("tap", x, 0.7)
+
+# click: crisp tick (counter roll)
+d = 0.05
+tt = t(d)
+x = (rng.normal(0, 1, len(tt)) - lowpass(rng.normal(0, 1, len(tt)), 0.1)) * np.exp(-tt * 160) + np.sin(2 * np.pi * 2400 * tt) * np.exp(-tt * 120) * 0.5
+save("click", x, 0.6)
 
 # drip: upward plip
 d = 0.14
 x = sweep(500, 1500, d, 0.6) * np.exp(-t(d) * 30)
 save("drip", x, 0.7)
 
-# sparkle: shimmering arpeggio
-d = 0.9
-tt = t(d)
-x = np.zeros_like(tt)
-for i, fr in enumerate([1568, 2093, 2637, 3136, 4186]):
-    s = int(i * 0.06 * SR)
-    seg = tt[: len(tt) - s]
-    x[s:] += np.sin(2 * np.pi * fr * seg) * np.exp(-seg * 6) * 0.6
-save("sparkle", x, 0.55)
 print("ok", sorted(os.listdir(OUT)))
