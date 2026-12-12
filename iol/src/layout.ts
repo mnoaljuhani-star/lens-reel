@@ -7,7 +7,7 @@ export const SHEET_W = 1672;
 export const SHEET_H = 941;
 export const K = 1920 / SHEET_H;
 
-// centre of the "Front" label on each sheet (sheet px) — the name tag covers it
+// centre of the (removed) "Front" label on each sheet (sheet px): the crop is centred on it
 const FRONT_LABEL: Record<CharKey, { x: number; y: number }> = {
   monofocal: { x: 316, y: 775 },
   multifocal: { x: 283, y: 815 },
@@ -24,6 +24,5 @@ export const layoutFor = (key: CharKey) => {
   return {
     offsetX,
     char: { left: offsetX + c.x * K, top: c.y * K, w: c.w, h: c.h },
-    tag: { x: offsetX + label.x * K, y: label.y * K },
   };
 };

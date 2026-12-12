@@ -18,6 +18,8 @@ type Props = {
   accent?: string; // highlighted word colour
   highlight?: string[];
   small?: boolean;
+  /** show the whole card at once, already settled (no word-by-word build) */
+  instant?: boolean;
 };
 
 /** White rounded card; words pop in one by one (RTL) with spring + slight rotation. */
@@ -35,18 +37,19 @@ export const KineticCard: React.FC<Props> = ({
   accent = "#2f7bff",
   highlight = [],
   small,
+  instant,
 }) => {
   const frame = useCurrentFrame();
   const words = text.split(" ");
   const wordAt = (i: number) => (times ? times[i] : startProp + 4 + i * wordGap);
   const start = times ? times[0] - 4 : startProp;
-  if (frame < start - 1) return null;
-  const card = sp(frame, start, { damping: 18, stiffness: 140 });
+  if (!instant && frame < start - 1) return null;
+  const card = instant ? 1 : sp(frame, start, { damping: 18, stiffness: 140 });
   const exit = exitAt !== undefined ? sp(frame, exitAt, { damping: 20, stiffness: 200 }) : 0;
   if (exit > 0.995) return null;
   const cardScale = interpolate(card, [0, 1], [0.9, 1]) * (1 - exit * 0.1);
   const cardOpacity = Math.min(1, card * 1.6) * (1 - exit);
-  const badgeS = sp(frame, start + 2, { damping: 14, stiffness: 160 });
+  const badgeS = instant ? 1 : sp(frame, start + 2, { damping: 14, stiffness: 160 });
 
   return (
     <div
@@ -114,7 +117,7 @@ export const KineticCard: React.FC<Props> = ({
           }}
         >
           {words.map((w, i) => {
-            const s = sp(frame, wordAt(i), { damping: 15, stiffness: 170 });
+            const s = instant ? 1 : sp(frame, wordAt(i), { damping: 15, stiffness: 170 });
             const rot = (i % 2 === 0 ? -1 : 1) * (1 - s) * 5;
             const isHi = highlight.includes(w);
             return (

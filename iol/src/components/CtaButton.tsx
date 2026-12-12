@@ -18,12 +18,12 @@ export const CtaButton: React.FC<{ text: string; top: number; at: number }> = ({
           opacity: Math.min(1, s * 1.8),
           background: "linear-gradient(180deg, #3d86ff 0%, #2363e0 100%)",
           borderRadius: 999,
-          padding: "30px 66px 22px",
+          padding: "26px 60px 18px",
           boxShadow: "0 18px 40px rgba(30,90,230,0.4), inset 0 1px 0 rgba(255,255,255,0.4)",
           color: "#fff",
           fontFamily: FONT,
           fontWeight: 800,
-          fontSize: 54,
+          fontSize: 48,
           lineHeight: 1.2,
         }}
       >

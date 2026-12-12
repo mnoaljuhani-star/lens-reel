@@ -38,6 +38,35 @@ export const SheetBackdrop: React.FC<{ plate: string; offsetX: number }> = ({ pl
   </AbsoluteFill>
 );
 
+/** Whole family in view: the group image fitted so all six characters (heads to shoes) are
+ *  inside the frame, on a soft blurred copy of itself that fills 9:16, with a slow push-in. */
+export const GroupFit: React.FC<{ dur: number; top: number }> = ({ dur, top }) => {
+  const f = useCurrentFrame();
+  const W = 1000 / (1310 / SHEET_W); // the six span ~1310 of the 1672px sheet → fit them into 1000px
+  const H = (W * SHEET_H) / SHEET_W;
+  const left = 540 - (845 / SHEET_W) * W; // group centre (sheet x ≈ 845) on the frame centre
+  const s = 1 + 0.06 * interpolate(f, [0, dur], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
+  const groupCY = top + (440 / SHEET_H) * H;
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: "#9fb4cc" }}>
+      <Img
+        src={staticFile("sheets/group.png")}
+        style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.15)", filter: "blur(40px) brightness(0.95)" }}
+      />
+      <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `540px ${groupCY}px` }}>
+        <Img
+          src={staticFile("sheets/group.png")}
+          style={{
+            position: "absolute", left, top, width: W, height: H, filter: "blur(1px)",
+            WebkitMaskImage: "radial-gradient(ellipse 62% 64% at 50% 50%, #000 72%, transparent 100%)",
+            maskImage: "radial-gradient(ellipse 62% 64% at 50% 50%, #000 72%, transparent 100%)",
+          }}
+        />
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
 /** Group image full screen with a slow Ken Burns pan across it, lightly blurred. */
 export const GroupPan: React.FC<{ dur: number; reverse?: boolean }> = ({ dur, reverse }) => {
   const f = useCurrentFrame();
