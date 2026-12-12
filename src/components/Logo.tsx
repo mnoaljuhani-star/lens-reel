@@ -1,7 +1,7 @@
 import React from "react";
 import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 
-/** Doctor's logo, fixed in the top-left corner for the whole reel. White mark with a soft
+/** Doctor's logo, fixed in the top-right corner for the whole reel. White mark with a soft
  *  shadow so it reads on light bathrooms and the dark bedroom alike. */
 export const Logo: React.FC<{ fadeIn?: boolean }> = ({ fadeIn = true }) => {
   const f = useCurrentFrame();
@@ -11,7 +11,7 @@ export const Logo: React.FC<{ fadeIn?: boolean }> = ({ fadeIn = true }) => {
       src={staticFile("logo.png")}
       style={{
         position: "absolute",
-        left: 44,
+        right: 44,
         top: 120,
         width: 190,
         opacity: o * 0.95,
