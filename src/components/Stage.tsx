@@ -13,7 +13,7 @@ export const UILayer: React.FC<{ dur: number; children: React.ReactNode }> = ({ 
   );
 };
 
-/** Scene enter transition (12 frames): focus-pull dissolve or whip-pan with directional motion blur. */
+/** Scene enter transition (TRANS frames): focus-pull dissolve or whip-pan with directional motion blur. */
 export const TransitionWrap: React.FC<{
   id: string;
   enter?: TransitionType;
@@ -42,11 +42,11 @@ export const TransitionWrap: React.FC<{
   }
   if (enter === "whip" && frame < TRANS) {
     tx += (1 - eIn) * 1080;
-    blurX = Math.sin(eIn * Math.PI) * 60;
+    blurX = Math.sin(eIn * Math.PI) * 40;
   }
   if (exit === "whip" && frame >= dur - TRANS) {
     tx -= eOut * 1080;
-    blurX = Math.max(blurX, Math.sin(eOut * Math.PI) * 60);
+    blurX = Math.max(blurX, Math.sin(eOut * Math.PI) * 40);
   }
   if (tx !== 0 || scale !== 1) style.transform = `translateX(${tx}px) scale(${scale})`;
   const fid = `mb-${id}`;

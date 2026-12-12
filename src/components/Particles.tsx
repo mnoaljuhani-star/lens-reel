@@ -120,3 +120,60 @@ export const Dust: React.FC<{ color?: string; count?: number; seed?: string; reg
     </>
   );
 };
+
+/** A few real-looking soap bubbles: thin iridescent film, mostly transparent, drifting up. */
+export const SoapBubbles: React.FC<{ x: number; y: number; start: number; count?: number; spread?: number; seed?: string }> = ({
+  x,
+  y,
+  start,
+  count = 6,
+  spread = 260,
+  seed = "sb",
+}) => {
+  const frame = useCurrentFrame();
+  return (
+    <>
+      {new Array(count).fill(0).map((_, i) => {
+        const r = (k: string) => random(`${seed}-${i}-${k}`);
+        const born = start + r("t") * 50;
+        const life = 80 + r("l") * 40;
+        const t = (frame - born) / life;
+        if (t < 0 || t > 1) return null;
+        const size = 22 + r("s") * 46;
+        const px = x + (r("x") - 0.5) * spread + Math.sin(frame / 14 + r("p") * 6) * 14;
+        const py = y - t * (220 + r("v") * 220);
+        const op = Math.min(1, t * 6) * (t > 0.85 ? (1 - t) / 0.15 : 1);
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: px - size / 2,
+              top: py - size / 2,
+              width: size,
+              height: size,
+              borderRadius: "50%",
+              opacity: op * 0.85,
+              background:
+                "radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 58%, rgba(255,220,250,0.18) 72%, rgba(170,230,255,0.35) 86%, rgba(255,255,255,0.55) 100%)",
+              boxShadow: "inset 2px -3px 6px rgba(255,200,120,0.25), inset -2px 3px 6px rgba(120,180,255,0.25)",
+            }}
+          >
+            <div
+              style={{
+                position: "absolute",
+                left: size * 0.22,
+                top: size * 0.16,
+                width: size * 0.22,
+                height: size * 0.14,
+                borderRadius: "50%",
+                background: "rgba(255,255,255,0.9)",
+                transform: "rotate(-30deg)",
+              }}
+            />
+          </div>
+        );
+      })}
+    </>
+  );
+};

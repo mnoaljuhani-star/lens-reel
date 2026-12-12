@@ -11,12 +11,13 @@ export const Shot: React.FC<{
   dur: number;
   jolt?: number;
   joltAt?: number;
+  pullBack?: boolean;
   world: React.ReactNode;
   ui: React.ReactNode;
   children?: React.ReactNode;
-}> = ({ look, dur, jolt, joltAt, world, ui, children }) => (
+}> = ({ look, dur, jolt, joltAt, pullBack, world, ui, children }) => (
   <AbsoluteFill style={{ background: "#000" }}>
-    <Camera dur={dur} jolt={jolt} joltAt={joltAt}>
+    <Camera dur={dur} jolt={jolt} joltAt={joltAt} pullBack={pullBack}>
       <Plate look={look} />
       {world}
     </Camera>

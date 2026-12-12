@@ -1,18 +1,120 @@
-// Scene cut points (frames @30fps). Each scene keeps rendering TRANS frames past
-// its cut so the next scene can wipe / whip over it.
+import timing from "./voice-timing.json";
+import { VOICE_LINES } from "./script";
+
 export const FPS = 30;
-export const TRANS = 12;
+export const TRANS = 10; // soft whip-pan, frames
+export const TAIL = 0.4; // seconds after each voice line
 
 export type TransitionType = "dissolve" | "whip";
 
-export const SCENES = [
-  { from: 0, to: 90 }, // 1  0–3s
-  { from: 90, to: 210, enter: "dissolve" as TransitionType }, // 2  3–7s
-  { from: 210, to: 360, enter: "whip" as TransitionType }, // 3  7–12s
-  { from: 360, to: 480, enter: "dissolve" as TransitionType }, // 4 12–16s
-  { from: 480, to: 630, enter: "whip" as TransitionType }, // 5 16–21s
-  { from: 630, to: 750, enter: "dissolve" as TransitionType }, // 6 21–25s
-  { from: 750, to: 900, enter: "whip" as TransitionType }, // 7 25–30s
-];
+type VoiceInfo = { file: string | null; duration: number; speech: number[]; silences: number[][] };
 
-export const TOTAL_FRAMES = 900;
+export type SceneInfo = {
+  from: number;
+  len: number; // frames, without the transition overlap
+  enter?: TransitionType;
+  voice: VoiceInfo;
+  words: { w: string; key: string; t: number }[]; // voice words with estimated local frame
+};
+
+const TASHKEEL = /[ً-ْـ]/g;
+const PUNCT = /[.!؟?،,:…"«»()\-]/g;
+const SYNONYMS: Record<string, string> = { "٣": "ثلاث" };
+
+export const normalize = (w: string) => {
+  const k = w.replace(TASHKEEL, "").replace(PUNCT, "").trim();
+  return SYNONYMS[k] ?? k;
+};
+
+const pauseAfter = (w: string) => (/[…]|\.\.\./.test(w) ? 7 : /[.!؟?]$/.test(w) ? 4 : /[،,:]$/.test(w) ? 3 : 0);
+const weight = (w: string) => w.replace(TASHKEEL, "").replace(PUNCT, "").length + 1.5;
+
+/** Estimate when each word is spoken: split the line into phrases at punctuation, line the
+ *  phrase breaks up with the longest silent gaps measured in the audio, then spread words
+ *  inside each phrase by length. */
+const estimateWords = (line: string, v: VoiceInfo) => {
+  const words = line.split(/\s+/).filter(Boolean);
+  const phrases: string[][] = [[]];
+  words.forEach((w, i) => {
+    phrases[phrases.length - 1].push(w);
+    if (pauseAfter(w) > 0 && i < words.length - 1) phrases.push([]);
+  });
+  const [s0, s1] = v.speech;
+  const nB = phrases.length - 1;
+  const gaps = [...v.silences]
+    .filter(([a, b]) => a > s0 + 0.05 && b < s1 - 0.05)
+    .sort((a, b) => b[1] - b[0] - (a[1] - a[0]))
+    .slice(0, nB)
+    .sort((a, b) => a[0] - b[0]);
+  let segs: number[][];
+  if (gaps.length === nB) {
+    segs = phrases.map((_, i) => [i === 0 ? s0 : gaps[i - 1][1], i === nB ? s1 : gaps[i][0]]);
+  } else {
+    // no usable gaps: proportional, counting a pause after each phrase
+    const pw = phrases.map((p) => p.reduce((a, w) => a + weight(w), 0));
+    const pauses: number[] = phrases.map((p, i) => (i < nB ? pauseAfter(p[p.length - 1]) : 0));
+    const total = pw.reduce((a, b) => a + b, 0) + pauses.reduce((a, b) => a + b, 0);
+    let acc = s0;
+    segs = phrases.map((_, i) => {
+      const len = ((s1 - s0) * pw[i]) / total;
+      const seg = [acc, acc + len];
+      acc += len + ((s1 - s0) * pauses[i]) / total;
+      return seg;
+    });
+  }
+  const out: { w: string; key: string; t: number }[] = [];
+  phrases.forEach((p, i) => {
+    const [a, b] = segs[i];
+    const tw = p.reduce((x, w) => x + weight(w), 0);
+    let acc = 0;
+    p.forEach((w) => {
+      out.push({ w, key: normalize(w), t: Math.round((a + ((b - a) * acc) / tw) * FPS) });
+      acc += weight(w);
+    });
+  });
+  return out;
+};
+
+const voices = (timing as { scenes: VoiceInfo[] }).scenes;
+
+export const SCENES: SceneInfo[] = (() => {
+  let from = 0;
+  return voices.map((v, i) => {
+    const len = Math.round((v.duration + TAIL) * FPS);
+    const s: SceneInfo = { from, len, enter: i === 0 ? undefined : "whip", voice: v, words: estimateWords(VOICE_LINES[i], v) };
+    from += len;
+    return s;
+  });
+})();
+
+export const TOTAL_FRAMES = SCENES.reduce((a, s) => a + s.len, 0);
+
+/** Local frame at which `word` (the n-th occurrence) is spoken in scene i. */
+export const spoken = (i: number, word: string, n = 0, fallback = 0) => {
+  const key = normalize(word);
+  const hits = SCENES[i].words.filter((w) => w.key === key);
+  return hits[n]?.t ?? fallback;
+};
+
+/** End of speech in scene i (local frame). */
+export const speechEnd = (i: number) => Math.round(SCENES[i].voice.speech[1] * FPS);
+
+/** Pop-in frames for an on-screen card: each word appears when it is spoken (a little early),
+ *  kept in reading order; words not in the voice follow the previous one. */
+export const cardTimes = (i: number, text: string, lead = 3) => {
+  const used = new Set<number>();
+  const vw = SCENES[i].words;
+  let prev = -Infinity;
+  return text.split(" ").map((w) => {
+    const key = normalize(w);
+    const idx = vw.findIndex((x, j) => !used.has(j) && x.key === key);
+    let t: number;
+    if (idx >= 0) {
+      used.add(idx);
+      t = vw[idx].t - lead;
+    } else t = prev === -Infinity ? 0 : prev + 4;
+    t = Math.max(t, prev + 2, 0);
+    prev = t;
+    return t;
+  });
+};

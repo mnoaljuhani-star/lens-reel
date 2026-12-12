@@ -4,8 +4,11 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts LensReel out/reel.mp4",
-    "sfx": "python3 scripts/make_sfx.py"
+    "prep": "python3 scripts/make_sfx.py && python3 scripts/voice_timing.py",
+    "render": "npm run prep && remotion render src/index.ts LensReel out/reel.mp4",
+    "cover": "remotion still src/index.ts Cover out/cover.png",
+    "sfx": "python3 scripts/make_sfx.py",
+    "voice": "python3 scripts/voice_timing.py"
   },
   "dependencies": {
     "@fontsource/tajawal": "^5.3.1",

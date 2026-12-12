@@ -5,14 +5,16 @@ import { Look } from "../looks";
 
 /** Realistic camera: slow push-in + low-frequency handheld drift. Plate and character share it,
  *  so the character stays locked to the surface it stands on. */
-export const Camera: React.FC<{ dur: number; jolt?: number; joltAt?: number; children: React.ReactNode }> = ({
+export const Camera: React.FC<{ dur: number; jolt?: number; joltAt?: number; pullBack?: boolean; children: React.ReactNode }> = ({
   dur,
   jolt = 0,
   joltAt = 0,
+  pullBack = false,
   children,
 }) => {
   const f = useCurrentFrame();
-  const s = push(f, dur, 0.05);
+  // slow push-in, or a gentle pull-back (start close, ease out to 1)
+  const s = pullBack ? 1.07 - (push(f, dur, 0.07) - 1) : push(f, dur, 0.05);
   let tx = 3.2 * Math.sin(f / 23) + 1.8 * Math.sin(f / 9.7 + 1.3);
   let ty = 2.6 * Math.sin(f / 27 + 0.7) + 1.5 * Math.sin(f / 12.1 + 2.1);
   let rot = 0.16 * Math.sin(f / 31 + 0.4);

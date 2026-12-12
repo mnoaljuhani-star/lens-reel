@@ -10,38 +10,50 @@ import { Scene4 } from "./scenes/Scene4";
 import { Scene5 } from "./scenes/Scene5";
 import { Scene6 } from "./scenes/Scene6";
 import { Scene7 } from "./scenes/Scene7";
-import { SCENES, TOTAL_FRAMES, TRANS } from "./timeline";
+import { FPS, SCENES, TOTAL_FRAMES, TRANS } from "./timeline";
 
 const COMPONENTS = [Scene1, Scene2, Scene3, Scene4, Scene5, Scene6, Scene7];
+const MUSIC_FULL = 0.55;
+const MUSIC_DUCKED = 0.2; // under the voice
+
+// global [start, end] frames where someone is speaking
+const SPEECH = SCENES.filter((s) => s.voice.file).map((s) => [
+  s.from + Math.round(s.voice.speech[0] * FPS),
+  s.from + Math.round(s.voice.speech[1] * FPS),
+]);
+
+const musicVolume = (f: number) => {
+  const RAMP = 8;
+  let duck = 0;
+  for (const [a, b] of SPEECH) {
+    duck = Math.max(duck, interpolate(f, [a - RAMP, a, b, b + RAMP], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  }
+  const v = MUSIC_FULL + (MUSIC_DUCKED - MUSIC_FULL) * duck;
+  const fade = interpolate(f, [0, 12, TOTAL_FRAMES - 24, TOTAL_FRAMES], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return v * fade;
+};
 
 export const LensReel: React.FC = () => {
-  // Drop ./assets/music.mp3 in and it is mixed under the SFX automatically.
-  const hasMusic = getStaticFiles().some((f) => f.name === "music.mp3");
+  const files = getStaticFiles().map((f) => f.name);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {SCENES.map((s, i) => {
         const next = SCENES[i + 1];
-        const dur = s.to - s.from + (next ? TRANS : 0);
+        const dur = s.len + (next ? TRANS : 0);
         const Comp = COMPONENTS[i];
         return (
           <Sequence key={i} from={s.from} durationInFrames={dur} name={`Scene ${i + 1}`}>
             <TransitionWrap id={`s${i}`} enter={s.enter} exit={next?.enter} dur={dur}>
               <Comp dur={dur} />
             </TransitionWrap>
+            {s.voice.file && files.includes(s.voice.file) ? <Audio src={staticFile(s.voice.file)} /> : null}
           </Sequence>
         );
       })}
       {SCENES.slice(1).map((s, i) => (
-        <Sfx key={`t${i}`} at={s.from - 2} name="whoosh" volume={s.enter === "whip" ? 0.5 : 0.22} />
+        <Sfx key={`t${i}`} at={s.from - 3} name="whoosh" volume={0.3} />
       ))}
-      {hasMusic ? (
-        <Audio
-          src={staticFile("music.mp3")}
-          volume={(f) =>
-            0.3 * interpolate(f, [0, 15, TOTAL_FRAMES - 30, TOTAL_FRAMES], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
-          }
-        />
-      ) : null}
+      {files.includes("music.mp3") ? <Audio src={staticFile("music.mp3")} volume={musicVolume} /> : null}
     </AbsoluteFill>
   );
 };

@@ -5,7 +5,9 @@ import { FONT } from "../fonts";
 
 type Props = {
   text: string;
-  start: number;
+  start?: number;
+  /** per-word pop frames (synced to the voice); overrides start/wordGap */
+  times?: number[];
   top: number;
   badge?: string; // Arabic-Indic numeral, e.g. "١"
   fontSize?: number;
@@ -21,7 +23,8 @@ type Props = {
 /** White rounded card; words pop in one by one (RTL) with spring + slight rotation. */
 export const KineticCard: React.FC<Props> = ({
   text,
-  start,
+  start: startProp = 0,
+  times,
   top,
   badge,
   fontSize = 66,
@@ -34,8 +37,10 @@ export const KineticCard: React.FC<Props> = ({
   small,
 }) => {
   const frame = useCurrentFrame();
-  if (frame < start - 1) return null;
   const words = text.split(" ");
+  const wordAt = (i: number) => (times ? times[i] : startProp + 4 + i * wordGap);
+  const start = times ? times[0] - 4 : startProp;
+  if (frame < start - 1) return null;
   const card = sp(frame, start, { damping: 18, stiffness: 140 });
   const exit = exitAt !== undefined ? sp(frame, exitAt, { damping: 20, stiffness: 200 }) : 0;
   if (exit > 0.995) return null;
@@ -109,7 +114,7 @@ export const KineticCard: React.FC<Props> = ({
           }}
         >
           {words.map((w, i) => {
-            const s = sp(frame, start + 4 + i * wordGap, { damping: 15, stiffness: 170 });
+            const s = sp(frame, wordAt(i), { damping: 15, stiffness: 170 });
             const rot = (i % 2 === 0 ? -1 : 1) * (1 - s) * 5;
             const isHi = highlight.includes(w);
             return (
@@ -136,6 +141,3 @@ export const KineticCard: React.FC<Props> = ({
   );
 };
 
-/** Frame at which the last word of a card has popped (for SFX / timing). */
-export const wordFrames = (text: string, start: number, wordGap = 4) =>
-  text.split(" ").map((_, i) => start + 4 + i * wordGap);

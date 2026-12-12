@@ -1,0 +1,67 @@
+{
+  "scenes": [
+    {
+      "file": null,
+      "duration": 2.6,
+      "speech": [
+        0.15,
+        2.5
+      ],
+      "silences": []
+    },
+    {
+      "file": null,
+      "duration": 3.6,
+      "speech": [
+        0.15,
+        3.5
+      ],
+      "silences": []
+    },
+    {
+      "file": null,
+      "duration": 4.6,
+      "speech": [
+        0.15,
+        4.5
+      ],
+      "silences": []
+    },
+    {
+      "file": null,
+      "duration": 3.6,
+      "speech": [
+        0.15,
+        3.5
+      ],
+      "silences": []
+    },
+    {
+      "file": null,
+      "duration": 4.6,
+      "speech": [
+        0.15,
+        4.5
+      ],
+      "silences": []
+    },
+    {
+      "file": null,
+      "duration": 3.6,
+      "speech": [
+        0.15,
+        3.5
+      ],
+      "silences": []
+    },
+    {
+      "file": null,
+      "duration": 4.6,
+      "speech": [
+        0.15,
+        4.5
+      ],
+      "silences": []
+    }
+  ]
+}

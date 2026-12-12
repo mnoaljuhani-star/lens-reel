@@ -1,14 +1,20 @@
-# Lens Reel — contact lens care (Instagram Reel, 1080×1920 · 30fps · 30s)
+# Lens Reel — كيف تحافظ على عدستك (Instagram Reel, 1080×1920 · 30fps)
 
-Remotion (React + TypeScript). The character is the original artwork from `assets/character-sheet.png`,
-cut out with rembg (`assets/character-front.png`, `assets/character-side.png`) and animated only with transforms.
+Remotion (React + TypeScript), built from the script «سيناريو ريل: كيف تحافظ على عدستك».
+The character is the original artwork from `assets/character-sheet.png`, cut out with rembg
+(`assets/character-front.png`, `assets/character-side.png`) and only ever animated, never redrawn.
 
+## Assets (`assets/` is Remotion's public dir)
+- `bg/01.jpg` … `bg/07.jpg` — photoreal plate per scene. Character position, scale, light direction,
+  shadow and colour grade per photo live in `src/looks.ts` (a neutral gradient is used if a photo is missing).
+- `voice/01.mp3` … `voice/07.mp3` — one voice line per scene (text in `src/script.ts`). Each scene lasts
+  its line + 0.4s; on-screen words pop when they are spoken (timing from `scripts/voice_timing.py`).
+- `music.mp3` (optional) — mixed in automatically, ducked to 20% under the voice.
+- `sfx/` — synthesized by `scripts/make_sfx.py`.
+
+## Commands
 - `npm run studio` — preview
-- `npm run render` — render to `out/reel.mp4`
-- `npm run sfx` — regenerate the synthesized SFX in `assets/sfx/`
-- Background plates: `assets/bg/01.jpg` … `07.jpg` (one per scene, 9:16). Placement, scale, light direction,
-  shadow and colour grade per photo live in `src/looks.ts`. A neutral gradient is used if a photo is missing.
-- Music: drop a file at `assets/music.mp3`; it is mixed in automatically (volume 0.3, fades in and out).
+- `npm run render` — measure voice + build SFX, then render `out/reel.mp4`
+- `npm run cover` — render the cover still `out/cover.png`
 
-`assets/` is Remotion's public dir. In a container without Remotion's browser download, set
-`REMOTION_BROWSER=/path/to/chrome-headless-shell`.
+In a container without Remotion's browser download, set `REMOTION_BROWSER=/path/to/chrome-headless-shell`.
