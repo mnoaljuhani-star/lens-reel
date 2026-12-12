@@ -19,8 +19,8 @@ Output: `out/iol_reel.mp4`.
 - Each character scene uses its own plate scaled to fill 1920 high, cropped at the sides around the front
   pose (so no other pose or label is in frame), 2px blur, soft dark gradients behind the cards. The
   cutout is placed back on its exact spot and animated there.
-- Scene 1: `group.png` full screen with a slow pan; the title is on screen from frame 0. Scene 8: the whole
-  family fitted in frame (no cropped heads) with a slow push-in.
+- Scenes 1 and 8 share one framing: the whole family from `group.png` in frame (no cropped heads) on a
+  soft blurred fill, with a slow push-in. The intro title is on screen from frame 0.
 
 ## Voice (characters speak about themselves)
 - `iol/voice/00.mp3 … 07.mp3` (mapped from the uploaded files by their names): 00 host intro, 01 monofocal, 02 multifocal, 03 EDOF, 04 toric,

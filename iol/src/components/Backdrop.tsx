@@ -66,25 +66,3 @@ export const GroupFit: React.FC<{ dur: number; top: number }> = ({ dur, top }) =
     </AbsoluteFill>
   );
 };
-
-/** Group image full screen with a slow Ken Burns pan across it, lightly blurred. */
-export const GroupPan: React.FC<{ dur: number; reverse?: boolean }> = ({ dur, reverse }) => {
-  const f = useCurrentFrame();
-  const p = interpolate(f, [0, dur], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
-  const H = 1920 * 1.06;
-  const W = (SHEET_W / SHEET_H) * H;
-  const a = -(W * 0.2);
-  const b = -(W * 0.78 - 1080);
-  const x = reverse ? interpolate(p, [0, 1], [b, a]) : interpolate(p, [0, 1], [a, b]);
-  return (
-    <AbsoluteFill style={{ overflow: "hidden", background: "#9fb4cc" }}>
-      <Img
-        src={staticFile("sheets/group.png")}
-        style={{
-          position: "absolute", height: H, width: W, top: (1920 - H) / 2, left: x,
-          transform: `scale(${push(f, dur, 0.04)})`, filter: "blur(2px)",
-        }}
-      />
-    </AbsoluteFill>
-  );
-};
