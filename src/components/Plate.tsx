@@ -62,10 +62,35 @@ export const Plate: React.FC<{ look: Look }> = ({ look }) => {
   );
 };
 
-/** Plays a full-scene clip, cropped to fill the vertical frame. */
-export const ClipPlate: React.FC<{ src: string; position?: string }> = ({ src, position = "50% 50%" }) => (
+/** Full-scene clips are 3:4 (1080x1440). They sit below the text area; above them, a blurred
+ *  extension of the same shot. A soft gradient at the bottom sits under Instagram's caption UI. */
+export const CLIP_TOP = 400;
+// where the character usually is in a clip (output pixels) — for icons placed next to it
+export const CLIP_ANCHOR = { x: 540, headY: 840, footY: 1580, width: 440 };
+
+export const ClipPlate: React.FC<{ src: string }> = ({ src }) => (
   <AbsoluteFill>
-    <OffthreadVideo src={staticFile(src)} muted style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: position }} />
+    <AbsoluteFill style={{ transform: "scale(1.25)", transformOrigin: "50% 0%" }}>
+      <OffthreadVideo
+        src={staticFile(src)}
+        muted
+        style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%", filter: "blur(28px) brightness(0.97) saturate(1.05)" }}
+      />
+    </AbsoluteFill>
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: CLIP_TOP,
+        width: 1080,
+        height: 1440,
+        WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, #000 160px, #000 1340px, transparent 1440px)",
+        maskImage: "linear-gradient(to bottom, transparent 0px, #000 160px, #000 1340px, transparent 1440px)",
+      }}
+    >
+      <OffthreadVideo src={staticFile(src)} muted style={{ width: "100%", height: "100%" }} />
+    </div>
+    <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0) 80%, rgba(0,0,0,0.28) 100%)" }} />
   </AbsoluteFill>
 );
 

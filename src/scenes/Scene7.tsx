@@ -40,7 +40,7 @@ export const Scene7: React.FC<{ dur: number }> = ({ dur }) => {
       ui={
         <>
           <KineticCard text={TXT} times={cardTimes(I, TXT)} top={300} fontSize={84} accent="#e0407a" highlight={["الاهتمام"]} />
-          <div style={{ position: "absolute", left: 0, right: 0, top: 1410, display: "flex", justifyContent: "center" }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1450, display: "flex", justifyContent: "center" }}>
             <div
               dir="rtl"
               style={{

@@ -8,7 +8,8 @@
     "render": "npm run prep && remotion render src/index.ts LensReel out/reel.mp4",
     "cover": "remotion still src/index.ts Cover out/cover.png",
     "sfx": "python3 scripts/make_sfx.py",
-    "voice": "python3 scripts/voice_timing.py"
+    "voice": "python3 scripts/voice_timing.py",
+    "clips": "python3 scripts/prep_clips.py"
   },
   "dependencies": {
     "@fontsource/tajawal": "^5.3.1",

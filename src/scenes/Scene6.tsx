@@ -2,6 +2,7 @@ import React from "react";
 import { interpolate, useCurrentFrame, Easing } from "remotion";
 import { Character } from "../components/Character";
 import { MinimalIcon } from "../components/Icons";
+import { clipFor } from "../components/Plate";
 import { KineticCard } from "../components/KineticCard";
 import { Dust } from "../components/Particles";
 import { Sfx } from "../components/Sfx";
@@ -21,7 +22,7 @@ const STEPS: [string, string][] = [
 ];
 
 /** Frosted calendar overlay: the month page flips over 1 → 2 → 3. */
-const MonthFlip: React.FC<{ f: number; appearAt: number; flips: number[] }> = ({ f, appearAt, flips }) => {
+const MonthFlip: React.FC<{ f: number; appearAt: number; flips: number[]; top: number; left: number; width: number }> = ({ f, appearAt, flips, top, left, width }) => {
   const appear = sp(f, appearAt, { damping: 18 });
   const p = (s: number) =>
     interpolate(f, [s, s + 9], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
@@ -55,9 +56,9 @@ const MonthFlip: React.FC<{ f: number; appearAt: number; flips: number[] }> = ({
     <div
       style={{
         position: "absolute",
-        left: 540 - 190,
-        top: 640,
-        width: 380,
+        left,
+        top,
+        width,
         height: 170,
         opacity: appear,
         transform: `translateY(${(1 - appear) * 30}px)`,
@@ -98,6 +99,8 @@ export const Scene6: React.FC<{ dur: number }> = ({ dur }) => {
   const END = speechEnd(I);
   const CHECK = Math.max(F2 + 12, END - 4);
   const pose = combine(hop(f, CHECK + 4, 12, 46), hop(f, CHECK + 22, 10, 26));
+  // clips: the character fills the middle, so the month overlay sits beside it on the left
+  const CHIP = clipFor(L) ? { left: 50, top: 1060, width: 330, checkX: 215, checkY: 1320 } : { left: 350, top: 640, width: 380, checkX: 790, checkY: 725 };
 
   return (
     <Shot
@@ -112,8 +115,8 @@ export const Scene6: React.FC<{ dur: number }> = ({ dur }) => {
       ui={
         <>
           <KineticCard text={TXT} badge="٥" times={cardTimes(I, TXT)} top={300} fontSize={62} highlight={["٣", "شهور"]} />
-          <MonthFlip f={f} appearAt={START + 4} flips={[F1 - 4, F2 - 4]} />
-          <MinimalIcon kind="check" at={CHECK} size={130} x={540 + 190 + 60} y={725} />
+          <MonthFlip f={f} appearAt={START + 4} flips={[F1 - 4, F2 - 4]} top={CHIP.top} left={CHIP.left} width={CHIP.width} />
+          <MinimalIcon kind="check" at={CHECK} size={130} x={CHIP.checkX} y={CHIP.checkY} />
         </>
       }
     >

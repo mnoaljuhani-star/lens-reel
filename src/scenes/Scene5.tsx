@@ -2,6 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { Character, characterHeight } from "../components/Character";
 import { MinimalIcon } from "../components/Icons";
+import { CLIP_ANCHOR, clipFor } from "../components/Plate";
 import { KineticCard } from "../components/KineticCard";
 import { Dust } from "../components/Particles";
 import { Sfx } from "../components/Sfx";
@@ -41,7 +42,11 @@ export const Scene5: React.FC<{ dur: number }> = ({ dur }) => {
         <>
           <KineticCard text={T1} badge="٤" times={cardTimes(I, T1)} top={300} fontSize={70} highlight={["تنام"]} accent="#e5243b" />
           <KineticCard text={T2} times={cardTimes(I, T2)} top={530} fontSize={46} small color="#3d4560" />
-          <MinimalIcon kind="x" at={SLAM} size={190} x={L.x + L.width * 0.78} y={L.footY - H * 0.82} />
+          {clipFor(L) ? (
+            <MinimalIcon kind="x" at={SLAM} size={170} x={CLIP_ANCHOR.x + 350} y={CLIP_ANCHOR.headY - 60} />
+          ) : (
+            <MinimalIcon kind="x" at={SLAM} size={190} x={L.x + L.width * 0.78} y={L.footY - H * 0.82} />
+          )}
         </>
       }
     >
