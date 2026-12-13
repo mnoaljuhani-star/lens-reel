@@ -1,16 +1,16 @@
     0.1s  [doctor_male] body 2662 verts
-    2.0s  [doctor_male] head 29232 verts, hair 17978 verts
-   10.2s  [doctor_male] 20 facial shape keys
-   12.8s  [doctor_male] built in 12.7s
-   14.0s  [doctor_female] body 3082 verts
-   15.1s  [doctor_female] head 27123 verts, hair 17512 verts
-   22.5s  [doctor_female] 20 facial shape keys
-   25.1s  [doctor_female] built in 11.3s
-   26.4s  [patient_female_elderly] body 3108 verts
-   27.7s  [patient_female_elderly] head 27029 verts, hair 16425 verts
-   35.3s  [patient_female_elderly] 20 facial shape keys
-   36.3s  [patient_female_elderly] built in 10.1s
-   37.3s  [doctor_male] 18 actions
-   37.5s  [doctor_female] 18 actions
-   37.6s  [patient_female_elderly] 18 actions
-   38.5s  saved animations/hospital_interaction_test.blend
+    2.1s  [doctor_male] head 29232 verts, hair 17978 verts
+   11.0s  [doctor_male] 20 facial shape keys
+   13.9s  [doctor_male] built in 13.8s
+   15.6s  [doctor_female] body 3082 verts
+   16.7s  [doctor_female] head 27123 verts, hair 17512 verts
+   24.3s  [doctor_female] 20 facial shape keys
+   27.2s  [doctor_female] built in 11.8s
+   29.0s  [patient_female_elderly] body 3108 verts
+   30.1s  [patient_female_elderly] head 27029 verts, hair 16425 verts
+   38.6s  [patient_female_elderly] 20 facial shape keys
+   40.3s  [patient_female_elderly] built in 11.5s
+   41.8s  [doctor_male] 18 actions
+   42.0s  [doctor_female] 18 actions
+   42.2s  [patient_female_elderly] 18 actions
+   43.8s  saved animations/hospital_interaction_test.blend

@@ -165,8 +165,9 @@ def run(infos, o, log):
         face = AC.with_(N, root=(0, 0, yaw))
         keys = [(1, AC.with_(face, fx={'smile_gentle': 0.3}))]
         if cid == 'doctor_male':
-            greet = AC.with_(face, arm_R=(45, 10, -40), elbow_R=95, hand_R=(0, -30, 10),
-                             fingers_R={'open_palm': 1.0}, neck=(12, 0, 0), head=(8, 0, 0), fx={'happy': 0.8})
+            # greets with the far (left) hand: the right arm would cross the female doctor
+            greet = AC.with_(face, arm_L=(45, 10, -40), elbow_L=95, hand_L=(0, -30, 10),
+                             fingers_L={'open_palm': 1.0}, neck=(12, 0, 0), head=(8, 0, 0), fx={'happy': 0.8})
             look_df = AC.with_(face, neck=(0, 0, 18), head=(0, 4, 16), eyes=(0.6, -0.1), chest=(0, 0, 6),
                                fx={'smile_gentle': 0.8})
             talk = AC.with_(face, arm_L=(28, 8, -20), elbow_L=70, hand_L=(0, -40, 0), fingers_L={'open_palm': 1.0},
