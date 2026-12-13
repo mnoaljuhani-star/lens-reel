@@ -128,8 +128,9 @@ def main():
     if o['renders'] or o['portraits'] or o['turntable']:
         from scripts import deliver
         deliver.run(infos, o, render_to, isolate, log)
+    # un-isolate: every character visible again (isolate() inside a loop would
+    # leave only the last one visible)
     for info in infos:
-        isolate(infos, None)
         info['collection'].hide_render = False
         info['collection'].hide_viewport = False
     if o['save']:

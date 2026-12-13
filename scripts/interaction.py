@@ -114,8 +114,11 @@ def run(infos, o, log):
     coll = collection('Interaction')
     DM, DF, EF = by['doctor_male'], by['doctor_female'], by['patient_female_elderly']
     # ---- placement: doctors on the left facing the patient; door on the right
-    pos = {'doctor_male': Vector((-0.95, 0.35, 0)), 'doctor_female': Vector((-0.35, -0.25, 0)),
-           'patient_female_elderly': Vector((0.62, 0.15, 0))}
+    # staggered in depth so the group fits a vertical 9:16 frame
+    # a shallow arc: patient left, doctors right, everyone cheated 3/4 toward camera
+    pos = {'doctor_male': Vector((0.74, 0.5, 0)), 'doctor_female': Vector((0.2, 0.05, 0)),
+           'patient_female_elderly': Vector((-0.6, 0.42, 0))}
+    CHEAT = Vector((0, -0.9, 0))
     door = ENV.DOOR + Vector((-0.6, 0.0, 0))
     centre = sum(pos.values(), Vector()) / 3
     walk_head = heading_to(centre, door)
@@ -158,7 +161,7 @@ def run(infos, o, log):
                          arm_L=(8, 2, 0), hand_L=(0, 0, 0))
         tgt = {'doctor_male': pos['patient_female_elderly'], 'doctor_female': pos['patient_female_elderly'],
                'patient_female_elderly': pos['doctor_female'].lerp(pos['doctor_male'], 0.35)}[cid]
-        yaw = facing(cid, tgt)
+        yaw = facing(cid, tgt + CHEAT)
         face = AC.with_(N, root=(0, 0, yaw))
         keys = [(1, AC.with_(face, fx={'smile_gentle': 0.3}))]
         if cid == 'doctor_male':
@@ -268,17 +271,17 @@ def run(infos, o, log):
     cd = bpy.data.cameras.new('cam_interaction')
     cd.sensor_fit = 'VERTICAL'
     cd.sensor_height = 24.0
-    cd.lens = 30
+    cd.lens = 35
     cam = bpy.data.objects.new('cam_interaction', cd)
     coll.objects.link(cam)
     sc.camera = cam
     cd.dof.use_dof = True
     cd.dof.aperture_fstop = 5.6
-    look0 = centre + Vector((0, 0, 1.05))
-    look1 = centre.lerp(door, 0.55) + Vector((0, 0, 1.0))
-    for f, lk, cp in ((1, look0, centre + Vector((0.3, -4.6, 1.35))),
-                      (T_TURN, look0, centre + Vector((0.4, -4.3, 1.35))),
-                      (FRAMES, look1, centre + Vector((1.7, -4.1, 1.35)))):
+    look0 = centre + Vector((0, 0, 0.92))
+    look1 = centre.lerp(door, 0.45) + Vector((0, 0, 0.92))
+    for f, lk, cp in ((1, look0, centre + Vector((0.25, -4.9, 1.2))),
+                      (T_TURN, look0, centre + Vector((0.35, -4.5, 1.2))),
+                      (FRAMES, look1, centre + Vector((1.6, -4.3, 1.2)))):
         cam.location = cp
         cam.rotation_euler = (lk - cp).to_track_quat('-Z', 'Y').to_euler()
         cd.dof.focus_distance = (lk - cp).length
@@ -294,12 +297,18 @@ def run(infos, o, log):
         log('saved', os.path.relpath(p, ROOT))
     if o.get('norender'):
         return
+    render_frames(o, log, t0)
+
+
+def render_frames(o, log, t0=None, frames=None):
+    t0 = t0 or time.time()
+    sc = bpy.context.scene
     w, h = o.get('ires', (432, 768))
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.eevee.taa_render_samples = o.get('isamples', 24)
     tmp = os.path.join(ROOT, 'renders', '_interaction_frames')
     os.makedirs(tmp, exist_ok=True)
-    only = o.get('iframes')
+    only = frames or o.get('iframes')
     k = 0
     for f in range(1, FRAMES + 1, AC.TWOS):
         if only and f not in only:
@@ -313,6 +322,11 @@ def run(infos, o, log):
             log('interaction frame %d %.1fs' % (f, time.time() - t1))
     if only:
         return
+    encode(log, k, t0)
+
+
+def encode(log, k=0, t0=None):
+    tmp = os.path.join(ROOT, 'renders', '_interaction_frames')
     # encode: each rendered frame held for two frames (stop-motion on twos)
     lst = os.path.join(tmp, 'list.txt')
     with open(lst, 'w') as fh:
@@ -323,4 +337,4 @@ def run(infos, o, log):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst,
                     '-vf', 'scale=1080:1920:flags=lanczos,fps=24', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
                     '-crf', '18', '-movflags', '+faststart', out], check=True)
-    log('interaction video %s (%d frames rendered, %.0fs)' % (os.path.relpath(out, ROOT), k, time.time() - t0))
+    log('interaction video %s' % os.path.relpath(out, ROOT))

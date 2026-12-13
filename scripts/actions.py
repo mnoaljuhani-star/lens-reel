@@ -14,6 +14,7 @@ Conventions verified on the built rig (see checks/NOTES.md):
   the character faces -Y, its left is +X
 """
 import math
+import os
 import bpy
 from mathutils import Vector, Matrix, Euler, Quaternion
 
@@ -541,3 +542,68 @@ def measure_foot_slide(arm, act, frames, scene=None):
                 worst = max(worst, d)
             prev[S] = (ball, grounded)
     return worst
+
+
+# ------------------------------------------------------------------ lip-sync
+def lipsync_from_wav(arm, wav_path, start_frame=1, fps=FPS, name=None, gain=1.0):
+    """Amplitude-driven lip-sync for any language, Arabic included. It works
+    without phoneme recognition: the per-frame RMS envelope of a 16-bit PCM WAV
+    opens the jaw (fx_mouth via the jaw bone), and a vowel/consonant cycle picks
+    viseme shape keys (A/E/O on peaks, MBP on closures, FV/L on mid levels).
+    Writes keys on twos into a new Action layered on the rig through an NLA
+    track, so body actions keep playing underneath. Returns the Action.
+
+    Limitation (stated in RESULT.md): it follows loudness, not phonemes, so
+    lip shapes are plausible but not phonetically exact."""
+    import wave
+    import struct
+    w = wave.open(wav_path, 'rb')
+    n, ch, sw, rate = w.getnframes(), w.getnchannels(), w.getsampwidth(), w.getframerate()
+    raw = w.readframes(n)
+    w.close()
+    if sw != 2:
+        raise ValueError('lipsync_from_wav expects 16-bit PCM')
+    vals = struct.unpack('<%dh' % (len(raw) // 2), raw)
+    mono = vals[::ch]
+    per = rate / fps
+    env = []
+    i = 0
+    while i < len(mono):
+        seg = mono[int(i):int(i + per)]
+        env.append((sum(v * v for v in seg) / max(len(seg), 1)) ** 0.5 / 32768.0)
+        i += per
+    peak = max(env) or 1.0
+    env = [min(1.0, gain * e / (peak * 0.7)) for e in env]
+    act = bpy.data.actions.new(name or ('lipsync__' + os.path.splitext(os.path.basename(wav_path))[0]))
+    act.use_fake_user = True
+    cyc = ['vis_A', 'vis_E', 'vis_O', 'vis_I', 'vis_U', 'vis_A', 'vis_L', 'vis_E']
+    curves = {}
+    for k in range(0, len(env), TWOS):
+        f = start_frame + k
+        e = env[k]
+        shapes = {v: 0.0 for v in VIS_ALL}
+        if e < 0.08:
+            shapes['vis_MBP'] = 0.7 if (k // TWOS) % 3 == 0 else 0.0
+            shapes['vis_rest'] = 1.0 - shapes['vis_MBP']
+        elif e < 0.3:
+            shapes['vis_FV' if (k // TWOS) % 2 else 'vis_L'] = 0.6
+        else:
+            shapes[cyc[(k // TWOS) % len(cyc)]] = min(1.0, 0.5 + e)
+        for v, val in shapes.items():
+            curves.setdefault('["fx_%s"]' % v, []).append((f, val))
+        curves.setdefault('pose.bones["jaw"].rotation_euler', []).append((f, -math.radians(14) * e))
+    for path, pts in curves.items():
+        fc = act.fcurves.new(path, index=0, action_group='LipSync')
+        fc.keyframe_points.add(len(pts))
+        fc.keyframe_points.foreach_set('co', [c for p in pts for c in p])
+        for kp in fc.keyframe_points:
+            kp.interpolation = 'CONSTANT'
+    ad = arm.animation_data_create()
+    tr = ad.nla_tracks.new()
+    tr.name = 'LipSync'
+    strip = tr.strips.new(act.name, start_frame, act)
+    strip.blend_type = 'REPLACE'
+    return act
+
+
+VIS_ALL = ['vis_A', 'vis_E', 'vis_I', 'vis_O', 'vis_U', 'vis_MBP', 'vis_FV', 'vis_L', 'vis_rest']
