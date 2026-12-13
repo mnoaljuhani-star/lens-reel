@@ -46,9 +46,9 @@ def run(infos, o, render_to, isolate, log):
     _res(*keep[:2], keep[2])
 
 
-def turntable(info, cam, d, render_to, log, steps=36):
+def turntable(info, cam, d, render_to, log, steps=24):
     """Character spins on its spot (armature object rotated), camera fixed.
-    Rendered on twos: 36 positions x 2 frames = 72 frames, 3 s at 24 fps."""
+    24 positions (15 deg apart) shown at 8 per second: one turn in 3 s."""
     sid = info['spec']['id']
     arm = info['arm']
     tmp = os.path.join(d, '_turntable_frames')
@@ -61,7 +61,7 @@ def turntable(info, cam, d, render_to, log, steps=36):
         render_to(os.path.join(tmp, 'f%03d.png' % i), cam)
     arm.rotation_euler.z = r0
     out = os.path.join(d, '%s_turntable.mp4' % sid)
-    cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '12', '-i', os.path.join(tmp, 'f%03d.png'),
+    cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '8', '-i', os.path.join(tmp, 'f%03d.png'),
            '-vf', 'scale=1080:1920:flags=lanczos,fps=24', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
            '-crf', '18', '-movflags', '+faststart', out]
     subprocess.run(cmd, check=True)

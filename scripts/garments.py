@@ -34,6 +34,10 @@ def loft(bm, sections, segs=64, mat=0, gap=None, uv_metric=True):
     """sections: [(z, rx, ry_front, ry_back, cy, gap_half_deg)] bottom->top.
     Angle 0 = front (-Y).  With a front gap the ring is open."""
     uvl = bm.loops.layers.uv.verify()
+    # sleeve tag layers up front: adding a layer later would invalidate these verts
+    bm.verts.layers.int.get('sleeve') or bm.verts.layers.int.new('sleeve')
+    bm.verts.layers.float.get('sleeve_s') or bm.verts.layers.float.new('sleeve_s')
+    uvl = bm.loops.layers.uv.verify()
     rows = []
     for (z, rx, ryf, ryb, cy, g) in sections:
         g = math.radians(g)
@@ -246,7 +250,14 @@ class Wardrobe:
             if cuff:
                 d = (pts[-1] - pts[-2]).normalized()
                 c0 = pts[-1] - d * cuff[0]
-                tube(bm, [c0, pts[-1] + d * 0.002], rad[-1] * 1.04 + 0.0015, segs=28, mat=cuff[1], cap=False)
+                rings = tube(bm, [c0, pts[-1] + d * 0.002], rad[-1] * 1.04 + 0.0015, segs=28, mat=cuff[1], cap=False)
+                lay = bm.verts.layers.int.get('sleeve')
+                lay_s = bm.verts.layers.float.get('sleeve_s')
+                if lay is not None:
+                    for rg in rings:
+                        for v in rg:
+                            v[lay] = 1 if S == 'L' else 2
+                            v[lay_s] = 1.0
 
     # ---------------------------------------------------------------- trousers
     def trousers(self, color, name='trousers', mat=None, hem_ease=0.014):
@@ -445,7 +456,7 @@ class Wardrobe:
                 d = Vector((v.co.x, v.co.y, 0)).normalized()
                 v.co += d * bump
         # wide short sleeves
-        self._sleeves(bm, 0, ease=0.03 * H, length=0.40, flare=0.012 * H)
+        self._sleeves(bm, 0, ease=0.018 * H, length=0.40, flare=0.008 * H)
         bvh = BVHTree.FromBMesh(bm)
         nb = [v.co.copy() for v in rows[-1][::2]]
         nb.append(nb[0])
@@ -453,6 +464,8 @@ class Wardrobe:
         self.objs[-1] = (gob, 'skin', dict(loose=('hips', 0.25)))
         # trims: neckline binding and sleeve hems
         bm2 = bmesh.new()
+        lay = bm2.verts.layers.int.new('sleeve')
+        lay_s = bm2.verts.layers.float.new('sleeve_s')
         sweep(bm2, nb, lambda t: (0.0035 * H, 0.0035 * H), segs=8, cap=False, closed_path=False)
         for S in ('L', 'R'):
             sh, el = J['shoulder_' + S], J['elbow_' + S]
@@ -463,14 +476,19 @@ class Wardrobe:
             end = sh.lerp(el, min(1.0, Ls / Lua))
             d = (el - sh).normalized()
             rr = lerp(self.spec['body']['radii']['shoulder'], self.spec['body']['radii']['elbow'],
-                      min(1.0, Ls / Lua)) * H + 0.03 * H + 0.012 * H
+                      min(1.0, Ls / Lua)) * H + 0.018 * H + 0.008 * H
             ring = []
             u = d.orthogonal().normalized()
             w_ = d.cross(u)
             for k in range(33):
                 a = TAU * k / 32
                 ring.append(end + (u * math.cos(a) + w_ * math.sin(a)) * (rr + 0.0025 * H))
-            sweep(bm2, ring, lambda t: (0.0035 * H, 0.0035 * H), segs=8, cap=False)
+            rings = sweep(bm2, ring, lambda t: (0.0035 * H, 0.0035 * H), segs=8, cap=False)
+            # hem binding follows the arm like the sleeve it sits on
+            for rg in rings:
+                for v in rg:
+                    v[lay] = 1 if S == 'L' else 2
+                    v[lay_s] = 1.0
         # ties
         if g.get('ties') == 'back':
             for zt in (J['neck0'].z - 0.03 * H, J['waist'].z):
@@ -512,7 +530,7 @@ class Wardrobe:
         bm = bmesh.new()
         z_top = J['shoulder_L'].z + 0.03 * H
         z_bot = J['chest'].z - 0.07 * H
-        secs = self.torso_sections(z_bot, z_top, 0.048 * H, n=12, shoulder_pad=0.03 * H,
+        secs = self.torso_sections(z_bot, z_top, 0.024 * H, n=12, shoulder_pad=0.012 * H,
                                    front_gap=lambda z: 22 + 18 * smooth(z_bot, z_top, z))
         rows, faces = loft(bm, secs, segs=72)
         # longer front ends hanging down

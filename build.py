@@ -67,6 +67,8 @@ def args():
             o['turntable'] = int(a[i + 1]); i += 1
         elif k == '--quality':
             o['quality'] = a[i + 1]; i += 1
+        elif k == '--iframes':
+            o['iframes'] = [int(x) for x in a[i + 1].split(',')]; i += 1
         elif k.startswith('--'):
             o[k[2:]] = True
         i += 1

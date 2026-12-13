@@ -1,22 +1,30 @@
-    0.1s  [doctor_male] body 2662 verts
-    2.1s  [doctor_male] head 29232 verts, hair 17978 verts
-   10.3s  [doctor_male] 20 facial shape keys
-   13.1s  [doctor_male] built in 13.1s
-   14.5s  [doctor_male] 18 actions
-   50.4s  render checks/doctor_male/iter06_front.png 35.9s
-   88.2s  render checks/doctor_male/iter06_front_three_quarter.png 37.8s
-  121.3s  render checks/doctor_male/iter06_left_profile.png 33.1s
-  161.0s  render checks/doctor_male/iter06_face_closeup.png 39.7s
-  161.2s  [doctor_male] foot slide walk = 0.0000 m
-  161.4s  [doctor_male] foot slide walk_elderly_slow = 0.0003 m
-  161.5s  [doctor_male] foot slide push_wheelchair = 0.0004 m
-  161.7s  [doctor_male] foot slide sit_down = 0.0000 m
-  161.9s  [doctor_male] foot slide stand_up = 0.0000 m
-  195.3s  render checks/doctor_male/test_walk_f08_left_profile.png 33.4s
-  227.9s  render checks/doctor_male/test_walk_f22_front_three_quarter.png 32.6s
-  262.6s  render checks/doctor_male/test_sit_down_f72_left_profile.png 34.6s
-  293.0s  render checks/doctor_male/test_wave_goodbye_f31_front.png 30.4s
-  323.5s  render checks/doctor_male/test_face_neutral.png 30.4s
-  354.4s  render checks/doctor_male/test_face_happy.png 30.9s
-  385.4s  render checks/doctor_male/test_face_surprised.png 31.0s
-  415.0s  render checks/doctor_male/test_face_vis_O.png 29.6s
+    0.1s  [doctor_female] body 3082 verts
+    1.3s  [doctor_female] head 27123 verts, hair 17512 verts
+    8.4s  [doctor_female] 20 facial shape keys
+   11.1s  [doctor_female] built in 11.1s
+   12.4s  [patient_female_young] body 3118 verts
+   13.6s  [patient_female_young] head 27375 verts, hair 18004 verts
+   21.2s  [patient_female_young] 20 facial shape keys
+   22.3s  [patient_female_young] built in 10.0s
+   23.2s  [patient_male_young] body 2646 verts
+   24.7s  [patient_male_young] head 31810 verts, hair 32435 verts
+   35.6s  [patient_male_young] 20 facial shape keys
+   36.9s  [patient_male_young] built in 13.9s
+   38.0s  [patient_female_elderly] body 3108 verts
+   39.2s  [patient_female_elderly] head 27029 verts, hair 16425 verts
+   47.0s  [patient_female_elderly] 20 facial shape keys
+   48.1s  [patient_female_elderly] built in 10.3s
+   49.1s  [patient_male_elderly] body 2746 verts
+   50.1s  [patient_male_elderly] head 26617 verts, hair 8609 verts
+   58.1s  [patient_male_elderly] 20 facial shape keys
+   59.4s  [patient_male_elderly] built in 10.5s
+   91.5s  render checks/doctor_female/cast02_front.png 31.3s
+  127.9s  render checks/doctor_female/cast02_face_closeup.png 36.4s
+  158.0s  render checks/patient_female_young/cast02_front.png 30.1s
+  191.4s  render checks/patient_female_young/cast02_face_closeup.png 33.4s
+  225.5s  render checks/patient_male_young/cast02_front.png 34.1s
+  261.9s  render checks/patient_male_young/cast02_face_closeup.png 36.4s
+  290.3s  render checks/patient_female_elderly/cast02_front.png 28.4s
+  321.5s  render checks/patient_female_elderly/cast02_face_closeup.png 31.2s
+  345.6s  render checks/patient_male_elderly/cast02_front.png 24.2s
+  374.4s  render checks/patient_male_elderly/cast02_face_closeup.png 28.7s

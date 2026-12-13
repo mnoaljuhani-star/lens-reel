@@ -335,10 +335,13 @@ def cornea(name='cornea'):
     fr.inputs['IOR'].default_value = 1.6
     mx = nt.nodes.new('ShaderNodeMixShader')
     mf = nt.nodes.new('ShaderNodeMath')
-    mf.operation = 'ADD'
+    # capped reflection: grazing views otherwise mirror the dark lid/lash area
+    # and the whole iris reads grey (seen on the camera-far eye, cast01 checks)
+    mf.operation = 'MULTIPLY_ADD'
     mf.use_clamp = True
     nt.links.new(fr.outputs[0], mf.inputs[0])
-    mf.inputs[1].default_value = 0.04
+    mf.inputs[1].default_value = 0.3
+    mf.inputs[2].default_value = 0.03
     nt.links.new(mf.outputs[0], mx.inputs[0])
     nt.links.new(tr.outputs[0], mx.inputs[1])
     nt.links.new(gl.outputs[0], mx.inputs[2])
