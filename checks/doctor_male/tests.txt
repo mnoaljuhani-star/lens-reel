@@ -1,0 +1,5 @@
+foot_slide_max_m walk 0.0000
+foot_slide_max_m walk_elderly_slow 0.0003
+foot_slide_max_m push_wheelchair 0.0004
+foot_slide_max_m sit_down 0.0000
+foot_slide_max_m stand_up 0.0000

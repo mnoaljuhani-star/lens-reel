@@ -1,0 +1,22 @@
+    0.1s  [doctor_male] body 2662 verts
+    2.1s  [doctor_male] head 29232 verts, hair 17978 verts
+   10.3s  [doctor_male] 20 facial shape keys
+   13.1s  [doctor_male] built in 13.1s
+   14.5s  [doctor_male] 18 actions
+   50.4s  render checks/doctor_male/iter06_front.png 35.9s
+   88.2s  render checks/doctor_male/iter06_front_three_quarter.png 37.8s
+  121.3s  render checks/doctor_male/iter06_left_profile.png 33.1s
+  161.0s  render checks/doctor_male/iter06_face_closeup.png 39.7s
+  161.2s  [doctor_male] foot slide walk = 0.0000 m
+  161.4s  [doctor_male] foot slide walk_elderly_slow = 0.0003 m
+  161.5s  [doctor_male] foot slide push_wheelchair = 0.0004 m
+  161.7s  [doctor_male] foot slide sit_down = 0.0000 m
+  161.9s  [doctor_male] foot slide stand_up = 0.0000 m
+  195.3s  render checks/doctor_male/test_walk_f08_left_profile.png 33.4s
+  227.9s  render checks/doctor_male/test_walk_f22_front_three_quarter.png 32.6s
+  262.6s  render checks/doctor_male/test_sit_down_f72_left_profile.png 34.6s
+  293.0s  render checks/doctor_male/test_wave_goodbye_f31_front.png 30.4s
+  323.5s  render checks/doctor_male/test_face_neutral.png 30.4s
+  354.4s  render checks/doctor_male/test_face_happy.png 30.9s
+  385.4s  render checks/doctor_male/test_face_surprised.png 31.0s
+  415.0s  render checks/doctor_male/test_face_vis_O.png 29.6s
