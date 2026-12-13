@@ -156,6 +156,17 @@ shots = [  # frame, camera location, target location, lens
     (128, (2.4, -6.3, 0.48), (0.30, 0.0, 0.55), 30),
     (180, (2.6, -6.0, 0.48), (7.50, 0.0, 0.50), 30),
 ]
+VERTICAL = "--vertical" in ARGS     # 9:16 Reels version: more frontal framing, launch straight past the camera
+if VERTICAL:
+    shots = [
+        (1,   (7.6, -3.7, 1.70), (0.0, 0.0, 0.80), 40),
+        (118, (5.4, -2.7, 0.95), (0.3, 0.0, 0.66), 34),
+        (119, (9.0, -2.3, 0.42), (0.0, 0.0, 0.70), 34),   # cut: low in front, the car charges the camera
+        (128, (9.0, -2.3, 0.42), (0.0, 0.0, 0.70), 34),
+        (150, (9.0, -2.3, 0.42), (4.6, 0.0, 0.65), 30),
+        (157, (9.0, -2.3, 0.42), (7.2, 0.0, 0.60), 28),
+        (180, (9.0, -2.3, 0.42), (7.4, 0.0, 0.60), 28),
+    ]
 for fr, cl, tl_, lens in shots:
     cam.location = cl; tgt.location = tl_; cam.data.lens = lens
     for ob, path in ((cam, "location"), (tgt, "location")):
@@ -171,11 +182,13 @@ ee = S.eevee
 ee.use_motion_blur = True
 ee.motion_blur_shutter = 0.5
 ee.taa_render_samples = 16
-S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1280, 720, 100
+S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = (1080, 1920, 100) if VERTICAL else (1280, 720, 100)
+FRAMES = "frames_reels" if VERTICAL else "frames"
+if "--half" in ARGS: S.render.resolution_percentage = 50
 S.render.image_settings.file_format = "PNG"
 
 # timeline for the sound track
-os.makedirs(os.path.join(HERE, "frames"), exist_ok=True)
+os.makedirs(os.path.join(HERE, FRAMES), exist_ok=True)
 json.dump({"fps": FPS, "frames": F_END, "launch": F_LAUNCH, "rpm": [rpm(f) for f in range(1, F_END + 1)],
            "clicks": sorted(snap.values()) + [34, 38, 42]},
           open(os.path.join(HERE, "timeline.json"), "w"))
@@ -186,18 +199,22 @@ try:
 except Exception as e:
     print("bake failed", e)
 
+if VERTICAL:   # the tall frame sees the softboxes; their reflections stay in the baked cache
+    for o in bpy.data.objects:
+        if o.name.startswith("Softbox"): o.hide_render = True
 SUPERCAR = os.path.dirname(HERE)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SUPERCAR, "launch.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SUPERCAR, "launch_reels.blend" if VERTICAL else "launch.blend"))
 
 if "--test" in ARGS:
-    for fr in [int(a) for a in ARGS[ARGS.index("--test") + 1:]]:
+    for fr in [int(a) for a in ARGS[ARGS.index("--test") + 1:] if a.isdigit()]:
         S.frame_set(fr)
-        S.render.filepath = os.path.join(HERE, "test_%03d.png" % fr)
+        S.render.filepath = os.path.join(HERE, ("test_v_%03d.png" if VERTICAL else "test_%03d.png") % fr)
         bpy.ops.render.render(write_still=True)
 if "--render" in ARGS:
-    start = int(ARGS[ARGS.index("--render") + 1]) if len(ARGS) > ARGS.index("--render") + 1 else 1
+    nxt = ARGS[ARGS.index("--render") + 1:ARGS.index("--render") + 2]
+    start = int(nxt[0]) if nxt and nxt[0].isdigit() else 1
     for fr in range(start, F_END + 1):
         S.frame_set(fr)
-        S.render.filepath = os.path.join(HERE, "frames", "f_%04d.png" % fr)
+        S.render.filepath = os.path.join(HERE, FRAMES, "f_%04d.png" % fr)
         bpy.ops.render.render(write_still=True)
         print("FRAME", fr, flush=True)
